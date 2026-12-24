@@ -1,0 +1,6 @@
+# Dossier des paquets installés : jamais envoyé sur GitHub
+node_modules
+# Fichier des secrets : jamais envoyé sur GitHub
+.env
+# Journaux
+*.log

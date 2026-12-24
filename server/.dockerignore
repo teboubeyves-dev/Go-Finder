@@ -1,0 +1,4 @@
+# On n'envoie pas les paquets locaux dans l'image Docker (ils sont réinstallés dedans)
+node_modules
+# On n'envoie pas les secrets dans l'image
+.env

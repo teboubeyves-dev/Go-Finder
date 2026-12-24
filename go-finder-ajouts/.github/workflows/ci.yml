@@ -1,0 +1,106 @@
+# Nom du workflow, affiché dans l'onglet "Actions" de GitHub
+name: CI
+
+# Quand le workflow se déclenche
+on:
+  # À chaque envoi (push) sur la branche main
+  push:
+    branches: [main]
+  # À chaque Pull Request (quelle que soit la branche d'origine)
+  pull_request:
+
+# Liste des tâches ; elles s'exécutent en parallèle sauf indication contraire
+jobs:
+  # TÂCHE 1 : vérifier l'API
+  server:
+    # Machine virtuelle utilisée : Ubuntu
+    runs-on: ubuntu-latest
+    # Toutes les commandes "run" s'exécutent dans le dossier server
+    defaults:
+      run:
+        working-directory: server
+    # Étapes de la tâche, dans l'ordre
+    steps:
+      # Télécharge le code du dépôt sur la machine
+      - uses: actions/checkout@v4
+      # Installe Node.js 20 et met en cache les paquets npm pour aller plus vite
+      - uses: actions/setup-node@v4
+        with:
+          # Version de Node.js
+          node-version: 20
+          # Gestionnaire de paquets à mettre en cache
+          cache: npm
+          # Fichier qui décide de la validité du cache
+          cache-dependency-path: server/package-lock.json
+      # Installe exactement les versions du fichier package-lock.json
+      - run: npm ci
+      # Vérifie la qualité du code (règles ESLint)
+      - run: npm run lint
+      # Lance les tests (génère d'abord le client Prisma grâce au script "pretest")
+      - run: npm test
+
+  # TÂCHE 2 : vérifier le site React
+  client:
+    # Machine virtuelle utilisée : Ubuntu
+    runs-on: ubuntu-latest
+    # Toutes les commandes "run" s'exécutent dans le dossier client
+    defaults:
+      run:
+        working-directory: client
+    # Étapes de la tâche
+    steps:
+      # Télécharge le code du dépôt
+      - uses: actions/checkout@v4
+      # Installe Node.js 20 avec cache npm
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      # Installe les paquets
+      - run: npm ci
+      # Vérifie la qualité du code
+      - run: npm run lint
+      # Lance les tests
+      - run: npm test
+      # Construit le site : prouve que le projet compile
+      - run: npm run build
+        env:
+          # Adresse d'API factice, suffisante pour la compilation
+          VITE_API_URL: http://localhost:4000/api/v1
+
+  # TÂCHE 3 : vérifier que les images Docker se construisent
+  docker:
+    # Machine virtuelle utilisée : Ubuntu (Docker y est préinstallé)
+    runs-on: ubuntu-latest
+    # Étapes de la tâche
+    steps:
+      # Télécharge le code du dépôt
+      - uses: actions/checkout@v4
+      # Crée le fichier .env attendu par docker compose à partir du modèle
+      - run: cp .env.example .env
+      # Construit les images du backend et du frontend
+      - run: docker compose build
+
+  # TÂCHE 4 : déploiement automatique après fusion sur main (CD)
+  deploy:
+    # Ne démarre que si les trois tâches précédentes ont réussi
+    needs: [server, client, docker]
+    # Seulement pour un push sur main (jamais pour une Pull Request)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Machine virtuelle utilisée : Ubuntu
+    runs-on: ubuntu-latest
+    # Les adresses de déclenchement viennent des "secrets" GitHub (jamais écrites dans le code)
+    env:
+      API_HOOK: ${{ secrets.API_DEPLOY_HOOK }}
+      CLIENT_HOOK: ${{ secrets.CLIENT_DEPLOY_HOOK }}
+    # Étapes de la tâche
+    steps:
+      # Demande à l'hébergeur de l'API de redéployer, seulement si le secret existe
+      - name: Déployer l'API
+        if: ${{ env.API_HOOK != '' }}
+        run: curl -fsS -X POST "$API_HOOK"
+      # Demande à l'hébergeur du site de redéployer, seulement si le secret existe
+      - name: Déployer le site
+        if: ${{ env.CLIENT_HOOK != '' }}
+        run: curl -fsS -X POST "$CLIENT_HOOK"

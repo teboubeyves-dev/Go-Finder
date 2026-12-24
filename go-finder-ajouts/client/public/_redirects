@@ -1,0 +1,2 @@
+# Netlify : toute adresse renvoie index.html, pour que React Router gère la page
+/*    /index.html   200

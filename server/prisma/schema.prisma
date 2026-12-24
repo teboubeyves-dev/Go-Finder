@@ -1,0 +1,142 @@
+// Bloc "generator" : indique à Prisma de générer le client JavaScript
+generator client {
+  // Type de client généré
+  provider = "prisma-client-js"
+}
+
+// Bloc "datasource" : indique quelle base de données utiliser
+datasource db {
+  // Le système de base de données est PostgreSQL
+  provider = "postgresql"
+  // L'adresse de connexion est lue dans la variable d'environnement DATABASE_URL
+  url      = env("DATABASE_URL")
+}
+
+// Les deux rôles possibles d'un compte
+enum Role {
+  // Utilisateur ordinaire
+  USER
+  // Administrateur (modération)
+  ADMIN
+}
+
+// Les trois états possibles d'un événement
+enum StatutEvenement {
+  // Soumis, pas encore examiné (invisible du public)
+  EN_ATTENTE
+  // Validé par l'admin (visible)
+  APPROUVE
+  // Rejeté par l'admin
+  REFUSE
+}
+
+// Les formules commerciales d'un lieu
+enum Formule {
+  // Fiche simple
+  GRATUIT
+  // Mise en avant dans la catégorie
+  STANDARD
+  // Mise en avant maximale
+  PREMIUM
+}
+
+// Table des comptes
+model Utilisateur {
+  id         Int         @id @default(autoincrement()) // identifiant unique auto-incrémenté
+  nom        String // nom de famille
+  prenom     String // prénom
+  email      String      @unique // email unique
+  motDePasse String // empreinte bcrypt, jamais le mot de passe en clair
+  role       Role        @default(USER) // rôle, USER par défaut
+  creeLe     DateTime    @default(now()) // date d'inscription
+  evenements Evenement[] // événements soumis par cet utilisateur
+  avis       Avis[] // avis laissés par cet utilisateur
+}
+
+// Table des catégories de lieux
+model Categorie {
+  id    Int     @id @default(autoincrement()) // identifiant unique
+  nom   String  @unique // nom unique (Restaurant, Hôtel...)
+  icone String? // icône facultative
+  lieux Lieu[] // lieux de cette catégorie
+}
+
+// Table des lieux (restaurants, hôtels, loisirs...)
+model Lieu {
+  id          Int       @id @default(autoincrement()) // identifiant unique
+  nom         String // nom du lieu
+  description String? // description facultative
+  adresse     String? // adresse facultative
+  quartier    String? // quartier de N'Djamena
+  telephone   String? // téléphone
+  siteWeb     String? // site web
+  photo       String? // adresse (URL) de la photo
+  noteMoyenne Float     @default(0) // moyenne des avis
+  nbAvis      Int       @default(0) // nombre d'avis
+  formule     Formule   @default(GRATUIT) // formule commerciale
+  estVisible  Boolean   @default(true) // false = lieu masqué
+  creeLe      DateTime  @default(now()) // date d'ajout
+  categorieId Int // clé étrangère vers Categorie
+  categorie   Categorie @relation(fields: [categorieId], references: [id]) // lien vers la catégorie
+  avis        Avis[] // avis reçus par ce lieu
+
+  @@index([categorieId]) // accélère les filtres par catégorie
+  @@index([quartier]) // accélère les filtres par quartier
+}
+
+// Table des événements soumis par les utilisateurs
+model Evenement {
+  id              Int             @id @default(autoincrement()) // identifiant unique
+  titre           String // titre
+  description     String // description
+  dateDebut       DateTime // date et heure de début
+  dateFin         DateTime? // date de fin facultative
+  lieuNom         String? // nom du lieu de l'événement
+  adresse         String? // adresse
+  quartier        String? // quartier
+  photo           String? // URL de la photo
+  prix            String? // texte libre : Gratuit, 2000 FCFA...
+  lienBilletterie String? // lien de billetterie
+  statut          StatutEvenement @default(EN_ATTENTE) // statut de modération
+  motifRefus      String? // raison du refus
+  estSponsorise   Boolean         @default(false) // mise en avant payante
+  soumisLe        DateTime        @default(now()) // date de soumission
+  approuveLe      DateTime? // date d'approbation
+  auteurId        Int // clé étrangère vers l'auteur
+  auteur          Utilisateur     @relation(fields: [auteurId], references: [id]) // lien vers l'auteur
+
+  @@index([statut, dateDebut]) // accélère la liste publique
+}
+
+// Table des avis
+model Avis {
+  id            Int         @id @default(autoincrement()) // identifiant unique
+  note          Int // note de 1 à 5 (contrôlée par Zod)
+  commentaire   String? // commentaire facultatif
+  creeLe        DateTime    @default(now()) // date de l'avis
+  lieuId        Int // clé étrangère vers le lieu
+  utilisateurId Int // clé étrangère vers l'auteur
+  lieu          Lieu        @relation(fields: [lieuId], references: [id], onDelete: Cascade) // si le lieu est supprimé, ses avis aussi
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id]) // lien vers l'auteur
+
+  @@unique([lieuId, utilisateurId]) // un seul avis par utilisateur et par lieu
+}
+
+// Table des abonnés à la newsletter
+model Newsletter {
+  id       Int      @id @default(autoincrement()) // identifiant unique
+  email    String   @unique // email unique
+  estActif Boolean  @default(true) // false = désabonné
+  creeLe   DateTime @default(now()) // date d'inscription
+}
+
+// Table des messages du formulaire de contact
+model MessageContact {
+  id       Int      @id @default(autoincrement()) // identifiant unique
+  nom      String // nom de l'expéditeur
+  email    String // email de l'expéditeur
+  sujet    String? // sujet facultatif
+  message  String // contenu du message
+  estLu    Boolean  @default(false) // false = pas encore lu
+  envoyeLe DateTime @default(now()) // date d'envoi
+}

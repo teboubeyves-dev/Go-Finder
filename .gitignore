@@ -1,0 +1,6 @@
+# Secrets : jamais envoyés sur GitHub
+.env
+# Paquets installés
+node_modules
+# Fichiers de build du front
+dist

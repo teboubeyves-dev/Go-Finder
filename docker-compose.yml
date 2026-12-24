@@ -1,0 +1,85 @@
+# Liste des conteneurs (services) du projet
+services:
+  # Service de base de données
+  db:
+    # Image officielle PostgreSQL version 16
+    image: postgres:16
+    # Redémarre automatiquement sauf arrêt volontaire
+    restart: unless-stopped
+    # Variables lues dans le fichier .env placé à côté de ce fichier
+    environment:
+      # Nom de l'utilisateur de la base
+      POSTGRES_USER: ${POSTGRES_USER}
+      # Mot de passe de l'utilisateur
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # Nom de la base créée au premier démarrage
+      POSTGRES_DB: ${POSTGRES_DB}
+    # Relie le port 5432 du conteneur au port 5432 de ta machine
+    ports:
+      - '5432:5432'
+    # Conserve les données même si le conteneur est supprimé
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    # Vérifie régulièrement que la base est prête
+    healthcheck:
+      # Commande de test (les $$ évitent que Compose remplace la variable)
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      # Intervalle entre deux tests
+      interval: 5s
+      # Durée maximale d'un test
+      timeout: 5s
+      # Nombre d'échecs avant de déclarer le service en panne
+      retries: 10
+
+  # Service de l'API Express
+  backend:
+    # Construit l'image à partir du Dockerfile du dossier server
+    build: ./server
+    # Redémarre automatiquement sauf arrêt volontaire
+    restart: unless-stopped
+    # Démarre seulement quand la base est prête
+    depends_on:
+      db:
+        condition: service_healthy
+    # Variables d'environnement de l'API
+    environment:
+      # Dans Docker, l'hôte de la base est le NOM DU SERVICE (db), pas localhost
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      # Secret de signature des jetons
+      JWT_SECRET: ${JWT_SECRET}
+      # Adresse du front autorisée par CORS
+      CLIENT_URL: ${CLIENT_URL}
+      # Compte admin utilisé par le seed
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      # Clé Sentry facultative
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      # Port de l'API
+      PORT: 4000
+    # Relie le port 4000 du conteneur à ta machine
+    ports:
+      - '4000:4000'
+
+  # Service du site React servi par Nginx
+  frontend:
+    # Construit l'image à partir du Dockerfile du dossier client
+    build:
+      context: ./client
+      # Valeurs intégrées au site au moment du build (Vite les lit à la compilation)
+      args:
+        # Adresse de l'API vue depuis le NAVIGATEUR (donc localhost, pas le nom du service)
+        VITE_API_URL: http://localhost:4000/api/v1
+        # Clé Sentry facultative du projet React
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
+    # Redémarre automatiquement sauf arrêt volontaire
+    restart: unless-stopped
+    # Le site a besoin de l'API
+    depends_on:
+      - backend
+    # Relie le port 80 du conteneur au port 5173 de ta machine (adresse autorisée par CORS)
+    ports:
+      - '5173:80'
+
+# Déclare le volume nommé utilisé par la base
+volumes:
+  dbdata:

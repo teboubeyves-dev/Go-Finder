@@ -1,0 +1,709 @@
+/* ===== Jetons de design : couleurs, texte et espacements du site ===== */
+:root {
+  /* Bleu profond du drapeau tchadien : couleur principale */
+  --bleu: #0b2b66;
+  /* Bleu plus sombre pour les fonds forts */
+  --bleu-fonce: #071b44;
+  /* Jaune du drapeau : couleur d'action et de mise en avant */
+  --jaune: #fecb00;
+  /* Rouge du drapeau : erreurs et actions destructrices */
+  --rouge: #b3092b;
+  /* Vert pour les confirmations */
+  --vert: #146c43;
+  /* Couleur du texte principal */
+  --encre: #14213d;
+  /* Couleur du texte secondaire */
+  --doux: #4a5670;
+  /* Fond de page */
+  --fond: #f6f7fa;
+  /* Couleur des bordures */
+  --ligne: #d3d9e6;
+  /* Police : celles du système, rapides à charger même avec une connexion lente */
+  --police: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ===== Base ===== */
+/* Inclut les bordures et marges internes dans les largeurs */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Corps de la page */
+body {
+  /* Retire la marge par défaut du navigateur */
+  margin: 0;
+  /* Police du site */
+  font-family: var(--police);
+  /* Taille de base confortable sur téléphone */
+  font-size: 1rem;
+  /* Interligne aéré pour la lecture */
+  line-height: 1.55;
+  /* Couleur du texte */
+  color: var(--encre);
+  /* Couleur de fond */
+  background: var(--fond);
+}
+
+/* Titres : gras et serrés pour un caractère affirmé */
+h1,
+h2,
+h3 {
+  /* Interligne resserré */
+  line-height: 1.15;
+  /* Graisse forte */
+  font-weight: 800;
+  /* Lettres légèrement rapprochées */
+  letter-spacing: -0.02em;
+  /* Marge sous les titres */
+  margin: 0 0 0.6em;
+}
+
+/* Tailles de titres adaptées au téléphone */
+h1 { font-size: 1.9rem; }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.1rem; }
+
+/* Paragraphes : longueur de ligne limitée pour rester lisibles */
+p {
+  /* Limite la largeur d'une ligne */
+  max-width: 68ch;
+  /* Marge sous le paragraphe */
+  margin: 0 0 1em;
+}
+
+/* Liens */
+a {
+  /* Couleur des liens */
+  color: var(--bleu);
+}
+
+/* Images : jamais plus larges que leur conteneur */
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* Focus clavier bien visible sur tous les éléments interactifs */
+:focus-visible {
+  /* Contour jaune épais */
+  outline: 3px solid var(--jaune);
+  /* Décalage pour qu'il reste visible sur fond bleu et blanc */
+  outline-offset: 2px;
+  /* Anneau bleu foncé en plus pour le contraste sur fond jaune ou blanc */
+  box-shadow: 0 0 0 5px var(--bleu-fonce);
+}
+
+/* ===== Mise en page ===== */
+/* Conteneur centré à largeur maximale */
+.conteneur {
+  /* Largeur maximale du contenu */
+  max-width: 1100px;
+  /* Centre horizontalement */
+  margin: 0 auto;
+  /* Marge latérale sur petit écran */
+  padding: 0 1rem;
+}
+
+/* Espacement vertical d'une section */
+.section {
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+/* Ligne titre + lien "Tout voir" */
+.section__entete {
+  display: flex;
+  /* Titre à gauche, lien à droite */
+  justify-content: space-between;
+  /* Alignés sur la base du texte */
+  align-items: baseline;
+}
+
+/* Grille adaptative des fiches */
+.grille {
+  display: grid;
+  /* Autant de colonnes de 240 px minimum que la largeur le permet */
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  /* Espace entre les fiches */
+  gap: 1rem;
+}
+
+/* ===== Accessibilité ===== */
+/* Masque visuellement un élément mais le garde pour les lecteurs d'écran */
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Lien "Aller au contenu" : visible seulement au focus clavier */
+.lien-evitement {
+  position: absolute;
+  /* Caché au-dessus de l'écran */
+  left: 0.5rem;
+  top: -4rem;
+  background: var(--jaune);
+  color: var(--encre);
+  padding: 0.5rem 1rem;
+  z-index: 100;
+}
+
+/* Quand il reçoit le focus, il descend dans l'écran */
+.lien-evitement:focus {
+  top: 0.5rem;
+}
+
+/* ===== En-tête ===== */
+/* Barre de navigation bleue avec un filet jaune */
+.entete {
+  background: var(--bleu);
+  color: #fff;
+  border-bottom: 4px solid var(--jaune);
+}
+
+/* Contenu de l'en-tête : logo, bouton menu, menu */
+.entete__interieur {
+  display: flex;
+  /* Passe à la ligne sur petit écran */
+  flex-wrap: wrap;
+  /* Logo à gauche, bouton à droite */
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+/* Logo */
+.logo {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 1.4rem;
+  letter-spacing: -0.03em;
+}
+
+/* Bouton qui ouvre le menu sur téléphone */
+.entete__bouton {
+  background: transparent;
+  color: #fff;
+  border: 2px solid #fff;
+  padding: 0.4rem 0.9rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Menu : fermé par défaut sur téléphone */
+.menu {
+  display: none;
+  /* Occupe toute la largeur sous le logo */
+  width: 100%;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 0.75rem;
+}
+
+/* Menu ouvert sur téléphone */
+.menu--ouvert {
+  display: flex;
+}
+
+/* Liens du menu */
+.menu a {
+  color: #fff;
+  text-decoration: none;
+  padding: 0.5rem 0;
+}
+
+/* Lien de la page active : souligné en jaune */
+.menu a.active {
+  text-decoration: underline;
+  text-decoration-color: var(--jaune);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+/* ===== Bandeau d'accueil ===== */
+.hero {
+  background: var(--bleu-fonce);
+  color: #fff;
+  padding: 2.5rem 0;
+}
+
+/* Titre du bandeau */
+.hero h1 {
+  font-size: 2.3rem;
+  margin-bottom: 0.3em;
+}
+
+/* Sous-titre du bandeau */
+.hero__texte {
+  font-size: 1.1rem;
+  color: #dbe4f7;
+}
+
+/* Barre de recherche : champ + bouton */
+.recherche {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 640px;
+  margin: 1.2rem 0;
+}
+
+/* Champ de recherche */
+.recherche input {
+  flex: 1 1 220px;
+  padding: 0.8rem 1rem;
+  font: inherit;
+  border: 0;
+  border-radius: 2px;
+}
+
+/* ===== Puces (catégories, onglets) ===== */
+.puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  /* Retire les puces de liste */
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+
+/* Une puce (lien ou bouton) */
+.puces a,
+.puce {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Les puces du bandeau sont blanches */
+.hero .puces a {
+  color: #fff;
+}
+
+/* Puce active : fond plein */
+.puce--active,
+.puce[aria-pressed='true'] {
+  background: var(--bleu);
+  color: #fff;
+  border-color: var(--bleu);
+}
+
+/* Onglets de l'administration */
+.onglets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+  color: var(--bleu);
+}
+
+/* ===== Fiches (lieux et événements) ===== */
+.fiche {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--ligne);
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+}
+
+/* Au survol : la bordure devient bleue (pas d'animation décorative) */
+.fiche:hover {
+  border-color: var(--bleu);
+}
+
+/* Image d'une fiche de lieu */
+.fiche__image {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+
+/* Remplaçant d'image : bloc bleu avec l'icône */
+.fiche__image--vide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  background: #e3e9f7;
+}
+
+/* Contenu textuel de la fiche */
+.fiche__corps,
+.fiche--evenement {
+  padding: 0.9rem 1rem;
+}
+
+/* Fiche d'événement : bande bleue à gauche */
+.fiche--evenement {
+  border-left: 5px solid var(--bleu);
+}
+
+/* Titre d'une fiche */
+.fiche h3 {
+  margin-bottom: 0.2em;
+}
+
+/* Informations secondaires */
+.fiche__meta {
+  color: var(--doux);
+  margin: 0 0 0.4em;
+  display: block;
+}
+
+/* Date d'un événement */
+.fiche__date {
+  font-weight: 700;
+  color: var(--bleu);
+  margin-bottom: 0.2em;
+}
+
+/* Étoiles de notation */
+.etoiles {
+  color: #8a6b00;
+  font-size: 0.95rem;
+}
+
+/* Nombre d'avis */
+.etoiles__nombre {
+  color: var(--doux);
+}
+
+/* ===== Badges ===== */
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  margin-right: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: #e3e9f7;
+  color: var(--bleu-fonce);
+  border-radius: 2px;
+}
+
+/* Badge jaune (mise en avant) */
+.badge--jaune {
+  background: var(--jaune);
+  color: var(--encre);
+}
+
+/* Badge d'un événement approuvé */
+.badge--approuve {
+  background: #d5efe1;
+  color: var(--vert);
+}
+
+/* Badge d'un événement refusé ou d'un lieu masqué */
+.badge--refuse {
+  background: #f8dbe1;
+  color: var(--rouge);
+}
+
+/* Badge d'un événement en attente */
+.badge--en_attente {
+  background: #fff1bf;
+  color: #6b5200;
+}
+
+/* ===== Boutons ===== */
+.bouton {
+  display: inline-block;
+  padding: 0.65rem 1.1rem;
+  background: var(--bleu);
+  color: #fff;
+  border: 2px solid var(--bleu);
+  border-radius: 2px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Bouton désactivé */
+.bouton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Bouton jaune : action principale du bandeau */
+.bouton--jaune {
+  background: var(--jaune);
+  border-color: var(--jaune);
+  color: var(--encre);
+}
+
+/* Bouton secondaire : contour seul */
+.bouton--simple {
+  background: transparent;
+  color: var(--bleu);
+}
+
+/* Dans l'en-tête, le bouton secondaire est blanc */
+.entete .bouton--simple,
+.entete .bouton {
+  color: #fff;
+  border-color: #fff;
+  background: transparent;
+}
+
+/* Bouton d'action destructrice */
+.bouton--danger {
+  background: var(--rouge);
+  border-color: var(--rouge);
+  color: #fff;
+}
+
+/* Groupe de boutons */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+/* ===== Formulaires ===== */
+.formulaire {
+  max-width: 560px;
+  margin-bottom: 2rem;
+}
+
+/* Un champ : étiquette au-dessus de la saisie */
+.champ {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1rem;
+}
+
+/* Étiquette */
+.champ label {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+/* Saisies */
+.champ input,
+.champ textarea,
+.champ select,
+.filtres input {
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  border: 1.5px solid #8793ad;
+  border-radius: 2px;
+  background: #fff;
+  color: var(--encre);
+}
+
+/* Saisie en erreur : bordure rouge */
+.champ [aria-invalid='true'] {
+  border-color: var(--rouge);
+}
+
+/* Message d'erreur sous un champ */
+.champ__erreur {
+  color: var(--rouge);
+  margin: 0.3rem 0 0;
+  font-size: 0.9rem;
+}
+
+/* Formulaire de filtres de la liste des lieux */
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+}
+
+/* Les champs des filtres n'ont pas de marge basse */
+.filtres .champ {
+  margin-bottom: 0;
+}
+
+/* ===== États ===== */
+.etat {
+  color: var(--doux);
+}
+
+/* Erreur : texte rouge et filet à gauche */
+.etat--erreur {
+  color: var(--rouge);
+  border-left: 4px solid var(--rouge);
+  padding-left: 0.75rem;
+}
+
+/* Succès : texte vert et filet à gauche */
+.etat--succes {
+  color: var(--vert);
+  border-left: 4px solid var(--vert);
+  padding-left: 0.75rem;
+}
+
+/* ===== Pages de détail ===== */
+.detail__image {
+  width: 100%;
+  max-height: 340px;
+  object-fit: cover;
+  margin: 1rem 0;
+}
+
+/* Liste d'informations (adresse, téléphone...) */
+.infos {
+  display: grid;
+  /* Libellés étroits, valeurs larges */
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+  margin: 1rem 0 1.5rem;
+}
+
+/* Libellé d'information */
+.infos dt {
+  font-weight: 700;
+}
+
+/* Valeur d'information */
+.infos dd {
+  margin: 0;
+}
+
+/* Liste d'avis */
+.avis {
+  list-style: none;
+  padding: 0;
+}
+
+/* Un avis : filet gris au-dessus */
+.avis li {
+  border-top: 1px solid var(--ligne);
+  padding: 0.75rem 0;
+}
+
+/* ===== Listes (soumissions, administration) ===== */
+.liste {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+
+/* Élément de liste : carte à filet gauche */
+.liste__element {
+  background: #fff;
+  border: 1px solid var(--ligne);
+  border-left: 5px solid var(--bleu);
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+/* ===== Tableau de bord ===== */
+.compteurs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+/* Un compteur */
+.compteur {
+  background: #fff;
+  border: 1px solid var(--ligne);
+  border-top: 4px solid var(--jaune);
+  padding: 0.75rem 1rem;
+}
+
+/* Libellé du compteur */
+.compteur dt {
+  color: var(--doux);
+  font-size: 0.9rem;
+}
+
+/* Valeur du compteur */
+.compteur dd {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+/* ===== Pagination ===== */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+/* ===== Pied de page ===== */
+.pied {
+  background: var(--bleu-fonce);
+  color: #dbe4f7;
+  margin-top: 2rem;
+  padding: 1.5rem 0;
+}
+
+/* Contenu du pied de page */
+.pied__interieur {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* Liens du pied de page */
+.pied a {
+  color: #fff;
+}
+
+/* ===== Écrans larges ===== */
+@media (min-width: 760px) {
+  /* Le bouton de menu disparaît */
+  .entete__bouton {
+    display: none;
+  }
+
+  /* Le menu devient une ligne horizontale */
+  .menu {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    gap: 1.25rem;
+    padding-top: 0;
+  }
+
+  /* Titres plus grands */
+  h1 { font-size: 2.4rem; }
+  h2 { font-size: 1.7rem; }
+
+  /* Bandeau plus haut et titre plus grand */
+  .hero {
+    padding: 4rem 0;
+  }
+
+  .hero h1 {
+    font-size: 3.2rem;
+  }
+}
+
+/* ===== Respect des préférences de mouvement ===== */
+@media (prefers-reduced-motion: reduce) {
+  /* Aucune animation ni transition pour les personnes qui le demandent */
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

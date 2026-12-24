@@ -1,0 +1,6 @@
+# Paquets installés
+node_modules
+# Dossier de build
+dist
+# Secrets et configuration locale
+.env

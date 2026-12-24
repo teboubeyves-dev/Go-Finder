@@ -1,0 +1,80 @@
+// Définit les variables d'environnement AVANT de charger l'application
+process.env.JWT_SECRET = 'secret_de_test';
+// Indique le mode test (désactive le journal Morgan)
+process.env.NODE_ENV = 'test';
+
+// Importe supertest : simule des requêtes HTTP sans lancer de vrai serveur
+const request = require('supertest');
+// Importe jsonwebtoken pour fabriquer de faux jetons de test
+const jwt = require('jsonwebtoken');
+// Importe l'application Express
+const app = require('../src/app');
+
+// Fabrique un jeton valide pour un rôle donné
+const jeton = (role) => jwt.sign({ id: 1, role }, process.env.JWT_SECRET, { expiresIn: '5m' });
+
+// Groupe de tests de l'API
+describe('API Go Finder (sans base de données)', () => {
+  // Test : la route de santé répond
+  test('GET /health répond ok', async () => {
+    // Envoie la requête
+    const res = await request(app).get('/api/v1/health');
+    // Vérifie le code HTTP
+    expect(res.status).toBe(200);
+    // Vérifie le contenu
+    expect(res.body.status).toBe('ok');
+  });
+
+  // Test : une route inconnue renvoie 404
+  test('route inconnue : 404', async () => {
+    const res = await request(app).get('/api/v1/nimporte-quoi');
+    expect(res.status).toBe(404);
+  });
+
+  // Test : créer un lieu sans jeton est refusé
+  test('POST /lieux sans jeton : 401', async () => {
+    const res = await request(app).post('/api/v1/lieux').send({});
+    expect(res.status).toBe(401);
+  });
+
+  // Test : un simple utilisateur ne peut pas créer un lieu
+  test('POST /lieux avec un USER : 403', async () => {
+    const res = await request(app)
+      .post('/api/v1/lieux')
+      .set('Authorization', 'Bearer ' + jeton('USER'))
+      .send({});
+    expect(res.status).toBe(403);
+  });
+
+  // Test : un simple utilisateur ne peut pas lire les stats admin
+  test('GET /admin/stats avec un USER : 403', async () => {
+    const res = await request(app)
+      .get('/api/v1/admin/stats')
+      .set('Authorization', 'Bearer ' + jeton('USER'));
+    expect(res.status).toBe(403);
+  });
+
+  // Test : soumettre un événement sans être connecté est refusé
+  test('POST /evenements sans jeton : 401', async () => {
+    const res = await request(app).post('/api/v1/evenements').send({});
+    expect(res.status).toBe(401);
+  });
+
+  // Test : un jeton falsifié est refusé
+  test('jeton falsifié : 401', async () => {
+    const res = await request(app)
+      .get('/api/v1/auth/moi')
+      .set('Authorization', 'Bearer abc.def.ghi');
+    expect(res.status).toBe(401);
+  });
+
+  // Test : une inscription invalide est rejetée avant tout accès à la base
+  test('POST /auth/inscription invalide : 400', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/inscription')
+      .send({ nom: 'A', prenom: 'B', email: 'pas-un-email', motDePasse: '123' });
+    expect(res.status).toBe(400);
+    // La réponse contient la liste des champs invalides
+    expect(Array.isArray(res.body.details)).toBe(true);
+  });
+});

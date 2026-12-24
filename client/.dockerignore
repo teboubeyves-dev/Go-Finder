@@ -1,0 +1,6 @@
+# Les paquets sont réinstallés dans l'image
+node_modules
+# Le build est refait dans l'image
+dist
+# Pas de secrets dans l'image
+.env
