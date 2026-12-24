@@ -9,11 +9,11 @@ const prisma = require('../src/config/prisma');
 async function main() {
   // Liste des catégories de départ
   const categories = [
-    { nom: 'Restaurant', icone: '🍽️' },
-    { nom: 'Hôtel', icone: '🏨' },
-    { nom: 'Loisirs', icone: '🎭' },
-    { nom: 'Détente', icone: '🌿' },
-    { nom: 'Bar & Lounge', icone: '🍹' },
+    { nom: 'Restaurant'},
+    { nom: 'Hôtel'},
+    { nom: 'Loisirs'},
+    { nom: 'Détente'},
+    { nom: 'Bar & Lounge'},
   ];
   // Crée chaque catégorie si elle n'existe pas encore
   for (const categorie of categories) {

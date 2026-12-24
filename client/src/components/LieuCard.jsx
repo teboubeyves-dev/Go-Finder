@@ -13,7 +13,7 @@ export default function LieuCard({ lieu }) {
         <img className="fiche__image" src={lieu.photo} alt="" loading="lazy" />
       ) : (
         <div className="fiche__image fiche__image--vide" aria-hidden="true">
-          {lieu.categorie?.icone || '📍'}
+          {lieu.nom.charAt(0).toUpperCase()}
         </div>
       )}
       {/* Contenu textuel de la fiche */}

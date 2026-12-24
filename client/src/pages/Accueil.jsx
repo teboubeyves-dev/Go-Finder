@@ -61,7 +61,7 @@ export default function Accueil() {
             {(categories.data || []).map((c) => (
               <li key={c.id}>
                 <Link to={'/lieux?categorieId=' + c.id}>
-                  {c.icone} {c.nom}
+                  {c.nom}
                 </Link>
               </li>
             ))}

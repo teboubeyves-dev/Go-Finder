@@ -87,7 +87,7 @@ export default function Lieux() {
         {(categories.data || []).map((c) => (
           <li key={c.id}>
             <button type="button" className={categorieId === String(c.id) ? 'puce puce--active' : 'puce'} onClick={() => choisirCategorie(String(c.id))}>
-              {c.icone} {c.nom}
+              {c.nom}
             </button>
           </li>
         ))}

@@ -68,7 +68,7 @@ export default function LieuDetail() {
       {/* Nom et catégorie */}
       <h1>{lieu.nom}</h1>
       <p className="fiche__meta">
-        {lieu.categorie?.icone} {lieu.categorie?.nom}
+        {lieu.categorie?.nom}
       </p>
       {/* Note moyenne */}
       <Etoiles note={lieu.noteMoyenne} nombre={lieu.nbAvis} />
