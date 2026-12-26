@@ -1,5 +1,7 @@
 // Importe l'affichage des étoiles
 import Etoiles from './Etoiles';
+// Importe l'allègement des images
+import { optimiserImage } from '../utils/format';
 
 // Carte de lieu : image en fond, catégorie, nom, quartier et note
 export default function LieuCard({ lieu, grand = false, onOpen }) {
@@ -8,7 +10,7 @@ export default function LieuCard({ lieu, grand = false, onOpen }) {
     <article className={grand ? 'carte carte--grand' : 'carte'}>
       {/* Photo du lieu, ou un fond coloré avec l'initiale du nom */}
       {lieu.photo ? (
-        <img className="carte__image" src={lieu.photo} alt="" loading="lazy" />
+        <img className="carte__image" src={optimiserImage(lieu.photo, grand ? 1200 : 700)} alt="" loading="lazy" />
       ) : (
         <div className="carte__image carte__image--vide" aria-hidden="true">
           {/* Première lettre du nom, en grand */}

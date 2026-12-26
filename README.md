@@ -24,6 +24,7 @@ Projet du cours « Outils de développement web » (L2-S4-DAWM, ENASTIC, 2025-20
 | Base de données | PostgreSQL 16 |
 | Authentification | JWT, bcryptjs |
 | Validation | Zod (API), validateurs maison (formulaires React) |
+| Images | Cloudinary (envoi direct depuis le navigateur, signé par l'API) |
 | Conteneurs | Docker, Docker Compose |
 | CI/CD | GitHub Actions |
 | Monitoring | Sentry (front et API), Morgan (journal des requêtes) |
@@ -105,6 +106,7 @@ Les fichiers `.env` ne sont **jamais** versionnés. Seuls les modèles `.env.exa
 | `CLIENT_URL` | Adresse du site autorisée par CORS |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Compte administrateur créé par le seed |
 | `SENTRY_DSN` | Clé Sentry de l'API (facultatif) |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Identifiants Cloudinary (facultatifs : sans eux, l'envoi d'images est désactivé) |
 
 ### API (`server/.env`)
 
@@ -117,6 +119,8 @@ Les fichiers `.env` ne sont **jamais** versionnés. Seuls les modèles `.env.exa
 | `CLIENT_URL` | Adresse(s) du site autorisée(s) par CORS, séparées par des virgules |
 | `SENTRY_DSN` | Clé Sentry (vide = désactivé) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Compte créé par le seed |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Identifiants Cloudinary |
+| `CLOUDINARY_FOLDER` | Dossier de rangement des images (`go-finder` par défaut) |
 
 ### Site (`client/.env`)
 
@@ -159,6 +163,7 @@ Préfixe : `/api/v1`. Format JSON.
 | POST | `/evenements` | Connecté |
 | GET | `/evenements/mes-soumissions` | Connecté |
 | POST | `/newsletter`, `/newsletter/desabonnement`, `/contact` | Public |
+| POST | `/uploads/signature` | Connecté |
 | GET, PATCH | `/admin/...` (stats, événements, lieux, messages, abonnés) | Admin |
 
 ## Structure du dépôt
@@ -174,6 +179,16 @@ go-finder/
 ## Tests et CI/CD
 
 À chaque push sur `main` et à chaque Pull Request, GitHub Actions exécute : installation, lint, tests et build pour l'API et le site, ainsi que la construction des images Docker. Après un push sur `main`, une tâche de déploiement peut appeler les adresses de déclenchement de l'hébergeur si elles sont enregistrées dans les secrets GitHub `API_DEPLOY_HOOK` et `CLIENT_DEPLOY_HOOK`.
+
+## Images (Cloudinary)
+
+Les affiches et photos sont stockées sur Cloudinary, car le disque des hébergeurs gratuits est effacé à chaque redéploiement.
+
+1. Créer un compte gratuit sur cloudinary.com.
+2. Copier le nom du cloud, la clé API et le secret API (tableau de bord, section des identifiants) dans les variables `CLOUDINARY_*` de l'API.
+3. Redémarrer l'API.
+
+Fonctionnement : le site demande à l'API (`POST /uploads/signature`, utilisateur connecté) une signature, puis envoie l'image directement à Cloudinary. Le secret reste sur le serveur. Formats acceptés : JPG, PNG, WebP, 5 Mo maximum. Les images affichées sont allégées automatiquement.
 
 ## Monitoring (Sentry)
 

@@ -9,6 +9,7 @@ import { extraireErreur } from '../services/api';
 import { sansVides, validerEvenement } from '../utils/validators';
 import { versIso } from '../utils/format';
 import Champ from '../components/Champ';
+import ChampImage from '../components/ChampImage';
 import { MessageErreur } from '../components/Etat';
 
 // Valeurs initiales du formulaire (toutes vides)
@@ -112,8 +113,8 @@ export default function SoumettreEvenement() {
         <Champ id="quartier" label="Quartier (facultatif)" valeur={valeurs.quartier} onChange={modifier} />
         {/* Prix */}
         <Champ id="prix" label="Prix (ex : Gratuit, 2000 FCFA)" valeur={valeurs.prix} onChange={modifier} />
-        {/* Photo */}
-        <Champ id="photo" label="Adresse web d'une photo (facultatif)" type="url" valeur={valeurs.photo} onChange={modifier} erreur={erreurs.photo} />
+        {/* Affiche ou photo : choisie sur l'appareil puis envoyée à Cloudinary */}
+        <ChampImage id="photo" label="Affiche ou photo (facultatif)" valeur={valeurs.photo} onChange={(adresse) => setValeurs((v) => ({ ...v, photo: adresse }))} erreur={erreurs.photo} />
         {/* Billetterie */}
         <Champ id="lienBilletterie" label="Lien de billetterie (facultatif)" type="url" valeur={valeurs.lienBilletterie} onChange={modifier} erreur={erreurs.lienBilletterie} />
         {/* Erreur du serveur */}

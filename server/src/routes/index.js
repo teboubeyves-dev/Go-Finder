@@ -14,6 +14,7 @@ router.use('/categories', require('./categories.routes'));
 router.use('/evenements', require('./evenements.routes'));
 router.use('/newsletter', require('./newsletter.routes'));
 router.use('/contact', require('./contact.routes'));
+router.use('/uploads', require('./uploads.routes'));
 router.use('/admin', require('./admin.routes'));
 
 // Exporte le routeur principal

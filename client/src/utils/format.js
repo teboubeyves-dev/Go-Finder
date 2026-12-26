@@ -74,3 +74,11 @@ export function lienItineraire(parties) {
   // Renvoie l'adresse de recherche, avec les caractères spéciaux encodés
   return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(requete);
 }
+
+// Demande à Cloudinary une version allégée de l'image (format et qualité automatiques, largeur limitée)
+export function optimiserImage(url, largeur) {
+  // Sans adresse, ou pour une image qui n'est pas hébergée chez Cloudinary : on ne change rien
+  if (!url || !url.includes('res.cloudinary.com') || !url.includes('/image/upload/')) return url;
+  // Insère les réglages de transformation dans l'adresse
+  return url.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_' + largeur + '/');
+}

@@ -95,4 +95,46 @@ describe('API Go Finder (sans base de données)', () => {
       .send({ estSponsorise: 'oui' });
     expect(res.status).toBe(400);
   });
+
+  // Test : demander une signature d'envoi sans être connecté est refusé
+  test('POST /uploads/signature sans jeton : 401', async () => {
+    const res = await request(app).post('/api/v1/uploads/signature');
+    expect(res.status).toBe(401);
+  });
+
+  // Test : sans configuration Cloudinary, l'API répond clairement par une erreur 503
+  test('POST /uploads/signature non configuré : 503', async () => {
+    // S'assure que les variables sont absentes
+    delete process.env.CLOUDINARY_CLOUD_NAME;
+    delete process.env.CLOUDINARY_API_KEY;
+    delete process.env.CLOUDINARY_API_SECRET;
+    const res = await request(app)
+      .post('/api/v1/uploads/signature')
+      .set('Authorization', 'Bearer ' + jeton('USER'));
+    expect(res.status).toBe(503);
+  });
+
+  // Test : avec une configuration, l'API renvoie une signature mais jamais le secret
+  test('POST /uploads/signature configuré : 200 sans le secret', async () => {
+    // Fausses valeurs de configuration, le temps du test
+    process.env.CLOUDINARY_CLOUD_NAME = 'demo';
+    process.env.CLOUDINARY_API_KEY = '123456';
+    process.env.CLOUDINARY_API_SECRET = 'secret_de_test';
+    try {
+      const res = await request(app)
+        .post('/api/v1/uploads/signature')
+        .set('Authorization', 'Bearer ' + jeton('USER'));
+      expect(res.status).toBe(200);
+      expect(res.body.cloudName).toBe('demo');
+      // Une signature hexadécimale (40 caractères pour SHA-1, 64 pour SHA-256)
+      expect(res.body.signature).toMatch(/^[a-f0-9]{40,64}$/);
+      // Le secret ne doit jamais être renvoyé
+      expect(JSON.stringify(res.body)).not.toContain('secret_de_test');
+    } finally {
+      // Retire les fausses valeurs
+      delete process.env.CLOUDINARY_CLOUD_NAME;
+      delete process.env.CLOUDINARY_API_KEY;
+      delete process.env.CLOUDINARY_API_SECRET;
+    }
+  });
 });

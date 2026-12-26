@@ -54,6 +54,10 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       # Clé Sentry facultative
       SENTRY_DSN: ${SENTRY_DSN:-}
+      # Cloudinary : stockage des images (vide = envoi d'images désactivé)
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
       # Port de l'API
       PORT: 4000
     # Relie le port 4000 du conteneur à ta machine

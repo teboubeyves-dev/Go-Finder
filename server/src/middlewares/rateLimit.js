@@ -22,5 +22,8 @@ const limiteAuth = creerLimiteur(20);
 // Limiteur pour les formulaires publics (contact, newsletter)
 const limiteFormulaire = creerLimiteur(10);
 
+// Limiteur pour les demandes de signature d'envoi d'image
+const limiteUpload = creerLimiteur(30);
+
 // Exporte les limiteurs
-module.exports = { limiteAuth, limiteFormulaire };
+module.exports = { limiteAuth, limiteFormulaire, limiteUpload };

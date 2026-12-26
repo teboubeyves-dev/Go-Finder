@@ -1,7 +1,7 @@
 // Importe les fonctions de test de Vitest
 import { describe, expect, test } from 'vitest';
 // Importe les fonctions à tester
-import { etiquetteDate, jourMois, lienItineraire } from '../src/utils/format.js';
+import { etiquetteDate, jourMois, lienItineraire, optimiserImage } from '../src/utils/format.js';
 
 // Date de référence : 10 janvier 2027 à 12h00 (heure locale)
 const MAINTENANT = new Date(2027, 0, 10, 12, 0);
@@ -46,5 +46,24 @@ describe('utilitaires', () => {
     const lien = lienItineraire(['Bar du Port', '', "N'Djamena"]);
     expect(lien).toContain('query=');
     expect(lien).toContain(encodeURIComponent("Bar du Port, N'Djamena"));
+  });
+});
+
+// Tests de l'allègement des images
+describe('optimiserImage', () => {
+  // Une image Cloudinary reçoit des réglages automatiques
+  test('ajoute les réglages à une image Cloudinary', () => {
+    const url = 'https://res.cloudinary.com/demo/image/upload/v123/go-finder/flyer.jpg';
+    expect(optimiserImage(url, 700)).toBe('https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_700/v123/go-finder/flyer.jpg');
+  });
+
+  // Une autre adresse n'est pas modifiée
+  test('ne modifie pas une image d\'un autre site', () => {
+    expect(optimiserImage('https://exemple.com/a.jpg', 700)).toBe('https://exemple.com/a.jpg');
+  });
+
+  // Une valeur vide reste vide
+  test('gère une valeur vide', () => {
+    expect(optimiserImage('', 700)).toBe('');
   });
 });

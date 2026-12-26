@@ -9,7 +9,7 @@ import useAuth from '../hooks/useAuth';
 import { ajouterAvis, obtenirLieu } from '../services/lieux.service';
 import { extraireErreur } from '../services/api';
 // Importe les utilitaires et composants
-import { lienItineraire } from '../utils/format';
+import { lienItineraire, optimiserImage } from '../utils/format';
 import { sansVides } from '../utils/validators';
 import Champ from './Champ';
 import Etoiles from './Etoiles';
@@ -67,7 +67,7 @@ export default function LieuContenu({ id, dansModale = false }) {
     <div className="contenu">
       {/* Colonne visuelle : photo ou initiale */}
       <div className="contenu__visuel">
-        {lieu.photo ? <img src={lieu.photo} alt={'Photo de ' + lieu.nom} /> : <span className="carte__initiale" aria-hidden="true">{lieu.nom.charAt(0).toUpperCase()}</span>}
+        {lieu.photo ? <img src={optimiserImage(lieu.photo, 1000)} alt={'Photo de ' + lieu.nom} /> : <span className="carte__initiale" aria-hidden="true">{lieu.nom.charAt(0).toUpperCase()}</span>}
       </div>
       {/* Colonne des informations */}
       <div className="contenu__corps">

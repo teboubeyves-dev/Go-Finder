@@ -5,7 +5,7 @@ import useFetch from '../hooks/useFetch';
 // Importe l'appel API
 import { obtenirEvenement } from '../services/evenements.service';
 // Importe les utilitaires et composants
-import { etiquetteDate, formaterDate, lienItineraire } from '../utils/format';
+import { etiquetteDate, formaterDate, lienItineraire, optimiserImage } from '../utils/format';
 import { Chargement, MessageErreur } from './Etat';
 
 // Contenu détaillé d'un événement : titre, description, dates, lieu, prix, billetterie (cahier des charges F-11)
@@ -30,7 +30,7 @@ export default function EvenementContenu({ id, dansModale = false }) {
     <div className="contenu">
       {/* Colonne visuelle : affiche ou fond coloré */}
       <div className="contenu__visuel">
-        {evenement.photo ? <img className="contenu__affiche" src={evenement.photo} alt={'Affiche : ' + evenement.titre} /> : <span className="carte__initiale" aria-hidden="true">{evenement.titre.charAt(0).toUpperCase()}</span>}
+        {evenement.photo ? <img className="contenu__affiche" src={optimiserImage(evenement.photo, 1000)} alt={'Affiche : ' + evenement.titre} /> : <span className="carte__initiale" aria-hidden="true">{evenement.titre.charAt(0).toUpperCase()}</span>}
       </div>
       {/* Colonne des informations */}
       <div className="contenu__corps">

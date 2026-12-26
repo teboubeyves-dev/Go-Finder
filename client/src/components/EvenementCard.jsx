@@ -1,5 +1,5 @@
 // Importe les fonctions de formatage de date
-import { etiquetteDate, jourMois } from '../utils/format';
+import { etiquetteDate, jourMois, optimiserImage } from '../utils/format';
 
 // Carte d'événement : image en fond, badge de date, titre et informations par-dessus
 export default function EvenementCard({ evenement, grand = false, onOpen }) {
@@ -12,7 +12,7 @@ export default function EvenementCard({ evenement, grand = false, onOpen }) {
   return (
     <article className={grand ? 'carte carte--grand' : 'carte'}>
       {/* Image de l'événement, ou un fond coloré s'il n'y en a pas */}
-      {evenement.photo ? <img className="carte__image" src={evenement.photo} alt="" loading="lazy" /> : <div className="carte__image carte__image--vide" aria-hidden="true" />}
+      {evenement.photo ? <img className="carte__image" src={optimiserImage(evenement.photo, grand ? 1200 : 700)} alt="" loading="lazy" /> : <div className="carte__image carte__image--vide" aria-hidden="true" />}
       {/* Dégradé sombre qui rend le texte lisible sur n'importe quelle image */}
       <div className="carte__voile" aria-hidden="true" />
       {/* Bandeau du haut : date à gauche, étiquettes à droite */}

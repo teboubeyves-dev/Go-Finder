@@ -8,6 +8,7 @@ import { extraireErreur } from '../../services/api';
 // Importe les utilitaires et composants
 import { sansVides, urlValide } from '../../utils/validators';
 import Champ from '../Champ';
+import ChampImage from '../ChampImage';
 import Pagination from '../Pagination';
 import { Chargement, MessageErreur, Vide } from '../Etat';
 
@@ -136,7 +137,7 @@ export default function AdminLieux({ surChangement }) {
         <Champ id="adresse" label="Adresse (facultatif)" valeur={valeurs.adresse} onChange={modifier} />
         <Champ id="telephone" label="Téléphone (facultatif)" valeur={valeurs.telephone} onChange={modifier} />
         <Champ id="description" label="Description (facultatif)" as="textarea" rows={3} valeur={valeurs.description} onChange={modifier} />
-        <Champ id="photo" label="Adresse web d'une photo (facultatif)" type="url" valeur={valeurs.photo} onChange={modifier} erreur={erreurs.photo} />
+        <ChampImage id="photo" label="Photo du lieu (facultatif)" valeur={valeurs.photo} onChange={(adresse) => setValeurs((v) => ({ ...v, photo: adresse }))} erreur={erreurs.photo} />
         <button type="submit" className="bouton">
           Ajouter le lieu
         </button>
