@@ -5,7 +5,7 @@ export const SITE = {
   // Courte description affichée dans le pied de page
   description: "Go Finder réunit les meilleurs restaurants, hôtels, bars, lounges et lieux de détente de N'Djamena, ainsi que les événements à ne pas manquer.",
   // Adresse email de contact (à remplacer)
-  email: 'go-finder@gmail.com',
+  email: 'ton-email@exemple.com',
   // Numéro de téléphone de contact (à remplacer)
   telephone: '+235 00 00 00 00',
   // Ville et pays

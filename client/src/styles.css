@@ -1270,3 +1270,29 @@ img {
   font-size: 0.9rem;
   max-width: none;
 }
+
+/* ----- Bandeau d'accueil deux fois plus haut ----- */
+.hero {
+  /* Hauteur minimale sur téléphone (le contenu est centré verticalement) */
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+}
+
+/* Le conteneur doit occuper toute la largeur dans un bandeau flex */
+.hero > .conteneur {
+  width: 100%;
+}
+
+/* Sur grand écran : bandeau encore plus haut */
+@media (min-width: 760px) {
+  .hero {
+    min-height: 700px;
+  }
+}
+
+/* Affiche d'événement : visible en entier dans la fenêtre de détail, sans découpe du texte */
+.contenu__visuel .contenu__affiche {
+  object-fit: contain;
+  max-height: 80vh;
+}

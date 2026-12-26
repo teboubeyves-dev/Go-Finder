@@ -30,7 +30,7 @@ export default function EvenementContenu({ id, dansModale = false }) {
     <div className="contenu">
       {/* Colonne visuelle : affiche ou fond coloré */}
       <div className="contenu__visuel">
-        {evenement.photo ? <img src={evenement.photo} alt={'Affiche : ' + evenement.titre} /> : <span className="carte__initiale" aria-hidden="true">{evenement.titre.charAt(0).toUpperCase()}</span>}
+        {evenement.photo ? <img className="contenu__affiche" src={evenement.photo} alt={'Affiche : ' + evenement.titre} /> : <span className="carte__initiale" aria-hidden="true">{evenement.titre.charAt(0).toUpperCase()}</span>}
       </div>
       {/* Colonne des informations */}
       <div className="contenu__corps">
