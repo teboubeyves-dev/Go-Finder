@@ -3,17 +3,26 @@ import { useState } from 'react';
 // Importe le hook de chargement
 import useFetch from '../../hooks/useFetch';
 // Importe les appels API et l'extraction d'erreur
-import { changerStatut, listerEvenementsAdmin } from '../../services/evenements.service';
+import { changerSponsoring, changerStatut, listerEvenementsAdmin } from '../../services/evenements.service';
 import { extraireErreur } from '../../services/api';
 // Importe le formatage de date et les composants
 import { formaterDate } from '../../utils/format';
 import Champ from '../Champ';
 import { Chargement, MessageErreur, Vide } from '../Etat';
 
-// Onglet de modération des événements en attente
+// Filtres disponibles : [valeur du statut, libellé]
+const FILTRES = [
+  ['EN_ATTENTE', 'À valider'],
+  ['APPROUVE', 'Publiés'],
+  ['REFUSE', 'Refusés'],
+];
+
+// Onglet de modération et de mise à la une des événements
 export default function AdminEvenements({ surChangement }) {
-  // Charge les événements en attente (20 maximum)
-  const liste = useFetch(() => listerEvenementsAdmin({ statut: 'EN_ATTENTE', limite: 20 }), []);
+  // Statut affiché dans la liste
+  const [statut, setStatut] = useState('EN_ATTENTE');
+  // Charge les événements du statut choisi (20 maximum)
+  const liste = useFetch(() => listerEvenementsAdmin({ statut, limite: 20 }), [statut]);
   // Identifiant de l'événement en cours de refus (null = aucun)
   const [refusId, setRefusId] = useState(null);
   // Motif de refus saisi
@@ -22,15 +31,15 @@ export default function AdminEvenements({ surChangement }) {
   const [erreur, setErreur] = useState('');
   const [enCours, setEnCours] = useState(false);
 
-  // Applique une décision (approuver ou refuser)
-  async function decider(id, donnees) {
+  // Exécute une action, puis recharge la liste et les compteurs
+  async function agir(action) {
     // Efface l'erreur précédente
     setErreur('');
     // Bloque les boutons
     setEnCours(true);
     try {
-      // Envoie la décision
-      await changerStatut(id, donnees);
+      // Lance l'action
+      await action();
       // Ferme le champ de motif
       setRefusId(null);
       setMotif('');
@@ -50,27 +59,41 @@ export default function AdminEvenements({ surChangement }) {
   // Rend l'onglet
   return (
     <section>
-      <h2>Événements à valider</h2>
+      <h2>Événements</h2>
+      {/* Choix du statut affiché ; aria-pressed indique le filtre actif */}
+      <div className="onglets">
+        {FILTRES.map(([valeur, libelle]) => (
+          <button key={valeur} type="button" className="puce" aria-pressed={statut === valeur} onClick={() => setStatut(valeur)}>
+            {libelle}
+          </button>
+        ))}
+      </div>
       {/* États : chargement, erreurs, vide */}
       {liste.loading && !liste.data && <Chargement />}
       <MessageErreur message={liste.error || erreur} />
-      {liste.data?.data.length === 0 && <Vide texte="Aucun événement en attente. Tout est à jour." />}
+      {liste.data?.data.length === 0 && <Vide texte="Aucun événement dans cette catégorie." />}
       <ul className="liste">
         {(liste.data?.data || []).map((e) => (
           <li key={e.id} className="liste__element">
             {/* Titre, date et auteur */}
             <strong>{e.titre}</strong>
             <span className="fiche__meta">{formaterDate(e.dateDebut)}</span>
-            <span className="fiche__meta">Proposé par {e.auteur.prenom} {e.auteur.nom} ({e.auteur.email})</span>
+            <span className="fiche__meta">
+              Proposé par {e.auteur.prenom} {e.auteur.nom} ({e.auteur.email})
+            </span>
+            {/* Badge de mise à la une */}
+            {e.estSponsorise && <span className="badge badge--jaune">À la une</span>}
             {/* Description */}
             <p>{e.description}</p>
-            {/* Boutons de décision, ou saisie du motif si un refus est en cours */}
+            {/* Motif d'un refus passé */}
+            {e.statut === 'REFUSE' && e.motifRefus && <p>Motif du refus : {e.motifRefus}</p>}
+            {/* Saisie du motif si un refus est en cours sur cet événement */}
             {refusId === e.id ? (
               <div className="formulaire">
                 <Champ id={'motif-' + e.id} label="Motif du refus" valeur={motif} onChange={(ev) => setMotif(ev.target.value)} />
                 <div className="actions">
                   {/* Confirme le refus (le motif est obligatoire) */}
-                  <button type="button" className="bouton bouton--danger" disabled={enCours || !motif.trim()} onClick={() => decider(e.id, { statut: 'REFUSE', motifRefus: motif.trim() })}>
+                  <button type="button" className="bouton bouton--danger" disabled={enCours || !motif.trim()} onClick={() => agir(() => changerStatut(e.id, { statut: 'REFUSE', motifRefus: motif.trim() }))}>
                     Confirmer le refus
                   </button>
                   {/* Annule le refus */}
@@ -81,14 +104,24 @@ export default function AdminEvenements({ surChangement }) {
               </div>
             ) : (
               <div className="actions">
-                {/* Approuve l'événement */}
-                <button type="button" className="bouton" disabled={enCours} onClick={() => decider(e.id, { statut: 'APPROUVE' })}>
-                  Approuver
-                </button>
-                {/* Ouvre la saisie du motif */}
-                <button type="button" className="bouton bouton--simple" disabled={enCours} onClick={() => { setRefusId(e.id); setMotif(''); }}>
-                  Refuser
-                </button>
+                {/* Approuver : possible pour un événement en attente ou refusé */}
+                {e.statut !== 'APPROUVE' && (
+                  <button type="button" className="bouton" disabled={enCours} onClick={() => agir(() => changerStatut(e.id, { statut: 'APPROUVE' }))}>
+                    Approuver
+                  </button>
+                )}
+                {/* Refuser : seulement pour un événement en attente */}
+                {e.statut === 'EN_ATTENTE' && (
+                  <button type="button" className="bouton bouton--simple" disabled={enCours} onClick={() => { setRefusId(e.id); setMotif(''); }}>
+                    Refuser
+                  </button>
+                )}
+                {/* Mise à la une (grande carte) : seulement pour un événement publié */}
+                {e.statut === 'APPROUVE' && (
+                  <button type="button" className="bouton bouton--jaune" disabled={enCours} onClick={() => agir(() => changerSponsoring(e.id, !e.estSponsorise))}>
+                    {e.estSponsorise ? 'Retirer de la une' : 'Mettre à la une'}
+                  </button>
+                )}
               </div>
             )}
           </li>

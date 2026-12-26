@@ -10,6 +10,7 @@ import { listerCategories, listerLieux } from '../services/lieux.service';
 import { sansVides } from '../utils/validators';
 // Importe les composants d'affichage
 import LieuCard from '../components/LieuCard';
+import DetailModal from '../components/DetailModal';
 import Pagination from '../components/Pagination';
 import { Chargement, MessageErreur, Vide } from '../components/Etat';
 
@@ -25,6 +26,8 @@ export default function Lieux() {
   // Valeurs tapées dans le formulaire, avant validation
   const [saisieQ, setSaisieQ] = useState(q);
   const [saisieQuartier, setSaisieQuartier] = useState(quartier);
+  // Identifiant du lieu ouvert dans la fenêtre de détail (null = aucun)
+  const [selection, setSelection] = useState(null);
 
   // Charge les catégories pour les boutons de filtre
   const categories = useFetch(() => listerCategories(), []);
@@ -92,17 +95,20 @@ export default function Lieux() {
           </li>
         ))}
       </ul>
-      {/* États : chargement, erreur, vide, liste */}
+      {/* États : chargement, erreur, vide */}
       {resultat.loading && <Chargement />}
       <MessageErreur message={resultat.error} />
       {!resultat.loading && !resultat.error && resultat.data?.data.length === 0 && <Vide texte="Aucun lieu ne correspond à cette recherche. Essayez d'autres mots ou retirez un filtre." />}
-      <div className="grille">
+      {/* Grille : les lieux de formule PREMIUM ont une grande carte */}
+      <div className="grille-cartes">
         {(resultat.data?.data || []).map((l) => (
-          <LieuCard key={l.id} lieu={l} />
+          <LieuCard key={l.id} lieu={l} grand={l.formule === 'PREMIUM'} onOpen={setSelection} />
         ))}
       </div>
       {/* Navigation entre les pages */}
       <Pagination meta={resultat.data?.meta} onChange={changerPage} />
+      {/* Fenêtre de détail */}
+      {selection && <DetailModal type="lieu" id={selection} onClose={() => setSelection(null)} />}
     </div>
   );
 }

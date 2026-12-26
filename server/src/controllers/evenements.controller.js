@@ -41,5 +41,11 @@ const changerStatut = asyncHandler(async (req, res) => {
   res.json(await service.changerStatut(req.params.id, req.body));
 });
 
+// PATCH /admin/evenements/:id/sponsor
+const changerSponsoring = asyncHandler(async (req, res) => {
+  // Met l'événement à la une ou l'en retire
+  res.json(await service.changerSponsoring(req.params.id, req.body.estSponsorise));
+});
+
 // Exporte les contrôleurs
-module.exports = { listerPublics, obtenirPublic, soumettre, mesSoumissions, listerAdmin, changerStatut };
+module.exports = { listerPublics, obtenirPublic, soumettre, mesSoumissions, listerAdmin, changerStatut, changerSponsoring };

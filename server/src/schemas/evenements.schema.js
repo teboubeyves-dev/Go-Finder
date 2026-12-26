@@ -47,6 +47,12 @@ const statut = z
     path: ['motifRefus'],
   });
 
+// Mise à la une d'un événement par l'administrateur
+const sponsor = z.object({
+  // Vrai pour mettre à la une, faux pour retirer
+  estSponsorise: z.boolean(),
+});
+
 // Filtres de la liste admin
 const listeAdmin = pagination.extend({
   // Filtre facultatif par statut
@@ -54,4 +60,4 @@ const listeAdmin = pagination.extend({
 });
 
 // Exporte les schémas
-module.exports = { creer, statut, listeAdmin };
+module.exports = { creer, statut, sponsor, listeAdmin };

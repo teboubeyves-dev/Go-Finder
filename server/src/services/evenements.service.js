@@ -37,8 +37,8 @@ async function listerPublics({ page, limite }) {
       where,
       // Seulement les champs publics
       select: CHAMPS_PUBLICS,
-      // Les plus proches dans le temps d'abord
-      orderBy: { dateDebut: 'asc' },
+      // Les événements sponsorisés d'abord, puis les plus proches dans le temps
+      orderBy: [{ estSponsorise: 'desc' }, { dateDebut: 'asc' }],
       skip: (page - 1) * limite,
       take: limite,
     }),
@@ -121,5 +121,15 @@ function changerStatut(id, { statut, motifRefus }) {
   });
 }
 
+// Met un événement à la une (grande carte sur le site) ou l'en retire
+function changerSponsoring(id, estSponsorise) {
+  return prisma.evenement.update({
+    // Événement visé (erreur P2025 gérée s'il n'existe pas)
+    where: { id },
+    // Nouvelle valeur du drapeau de sponsoring
+    data: { estSponsorise },
+  });
+}
+
 // Exporte les fonctions
-module.exports = { listerPublics, obtenirPublic, soumettre, mesSoumissions, listerAdmin, changerStatut };
+module.exports = { listerPublics, obtenirPublic, soumettre, mesSoumissions, listerAdmin, changerStatut, changerSponsoring };

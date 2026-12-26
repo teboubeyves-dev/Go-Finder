@@ -1,23 +1,48 @@
-// Importe Link pour naviguer sans recharger la page
-import { Link } from 'react-router-dom';
-// Importe le formatage de date
-import { formaterDate } from '../utils/format';
+// Importe les fonctions de formatage de date
+import { etiquetteDate, jourMois } from '../utils/format';
 
-// Fiche résumée d'un événement dans une liste
-export default function EvenementCard({ evenement }) {
-  // Rend la fiche ; toute la carte est un lien vers le détail
+// Carte d'événement : image en fond, badge de date, titre et informations par-dessus
+export default function EvenementCard({ evenement, grand = false, onOpen }) {
+  // Jour et mois pour le badge
+  const { jour, mois } = jourMois(evenement.dateDebut);
+  // Étiquette "Demain", "J-2", "En cours"...
+  const etiquette = etiquetteDate(evenement.dateDebut, evenement.dateFin);
+
+  // Rend la carte ; la classe "grand" en fait une carte mise en avant (sponsor)
   return (
-    <Link to={'/evenements/' + evenement.id} className="fiche fiche--evenement">
-      {/* Date mise en avant */}
-      <p className="fiche__date">{formaterDate(evenement.dateDebut)}</p>
-      {/* Titre de l'événement */}
-      <h3>{evenement.titre}</h3>
-      {/* Lieu et quartier */}
-      <p className="fiche__meta">{[evenement.lieuNom, evenement.quartier].filter(Boolean).join(', ')}</p>
-      {/* Prix s'il est renseigné */}
-      {evenement.prix && <span className="badge">{evenement.prix}</span>}
-      {/* Badge pour les événements sponsorisés */}
-      {evenement.estSponsorise && <span className="badge badge--jaune">À la une</span>}
-    </Link>
+    <article className={grand ? 'carte carte--grand' : 'carte'}>
+      {/* Image de l'événement, ou un fond coloré s'il n'y en a pas */}
+      {evenement.photo ? <img className="carte__image" src={evenement.photo} alt="" loading="lazy" /> : <div className="carte__image carte__image--vide" aria-hidden="true" />}
+      {/* Dégradé sombre qui rend le texte lisible sur n'importe quelle image */}
+      <div className="carte__voile" aria-hidden="true" />
+      {/* Bandeau du haut : date à gauche, étiquettes à droite */}
+      <div className="carte__haut">
+        {/* Groupe date + étiquette de proximité */}
+        <div className="carte__groupe">
+          {/* Badge de date */}
+          <div className="carte__date">
+            <strong>{jour}</strong>
+            <span>{mois}</span>
+          </div>
+          {/* Étiquette de proximité, seulement si elle existe */}
+          {etiquette && <span className="carte__pastille">{etiquette}</span>}
+        </div>
+        {/* Badge réservé aux événements sponsorisés */}
+        {evenement.estSponsorise && <span className="carte__pastille carte__pastille--jaune">À la une</span>}
+      </div>
+      {/* Bas de la carte : titre, lieu, prix */}
+      <div className="carte__bas">
+        {/* Le titre est un bouton : toute la carte devient cliquable grâce au style */}
+        <h3 className="carte__titre">
+          <button type="button" className="carte__lien" onClick={() => onOpen(evenement.id)}>
+            {evenement.titre}
+          </button>
+        </h3>
+        {/* Lieu et quartier */}
+        <p className="carte__meta">{[evenement.lieuNom, evenement.quartier].filter(Boolean).join(', ')}</p>
+        {/* Prix s'il est renseigné */}
+        <div className="carte__tags">{evenement.prix && <span className="carte__pastille carte__pastille--jaune">{evenement.prix}</span>}</div>
+      </div>
+    </article>
   );
 }

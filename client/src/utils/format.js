@@ -1,3 +1,8 @@
+// Noms courts des mois, utilisés sur le badge de date des cartes
+const MOIS = ['JAN', 'FÉV', 'MAR', 'AVR', 'MAI', 'JUIN', 'JUIL', 'AOÛT', 'SEP', 'OCT', 'NOV', 'DÉC'];
+// Nombre de millisecondes dans une journée
+const MS_PAR_JOUR = 24 * 60 * 60 * 1000;
+
 // Formate une date ISO en texte lisible en français (ex : "samedi 3 janvier 2027 à 19:00")
 export function formaterDate(valeur) {
   // Sans valeur, on renvoie un texte vide
@@ -23,4 +28,49 @@ export function formaterDate(valeur) {
 export function versIso(valeurLocale) {
   // Convertit en Date (interprétée dans le fuseau de l'utilisateur) puis en ISO
   return new Date(valeurLocale).toISOString();
+}
+
+// Renvoie le jour et le mois abrégé d'une date, pour le badge des cartes
+export function jourMois(valeur) {
+  // Convertit en objet Date
+  const date = new Date(valeur);
+  // Renvoie le numéro du jour et le nom court du mois
+  return { jour: date.getDate(), mois: MOIS[date.getMonth()] };
+}
+
+// Ramène une date à minuit, pour comparer des jours entiers
+function debutDeJour(date) {
+  // Copie la date pour ne pas modifier l'original
+  const copie = new Date(date);
+  // Remet l'heure à 00:00:00
+  copie.setHours(0, 0, 0, 0);
+  // Renvoie la copie
+  return copie;
+}
+
+// Renvoie une étiquette comme "Demain", "J-2" ou "En cours" ; texte vide si rien à afficher
+export function etiquetteDate(dateDebut, dateFin, maintenant = new Date()) {
+  // Convertit les dates
+  const debut = new Date(dateDebut);
+  const fin = dateFin ? new Date(dateFin) : null;
+  // L'événement a commencé et n'est pas terminé : il est en cours
+  if (debut <= maintenant && fin && fin >= maintenant) return 'En cours';
+  // Nombre de jours entiers entre aujourd'hui et le début
+  const jours = Math.round((debutDeJour(debut) - debutDeJour(maintenant)) / MS_PAR_JOUR);
+  // Même jour
+  if (jours === 0) return "Aujourd'hui";
+  // Lendemain
+  if (jours === 1) return 'Demain';
+  // Plus tard : "J-" suivi du nombre de jours
+  if (jours > 1) return 'J-' + jours;
+  // Passé : aucune étiquette
+  return '';
+}
+
+// Construit un lien Google Maps de recherche à partir de plusieurs morceaux d'adresse
+export function lienItineraire(parties) {
+  // Assemble les morceaux non vides, séparés par des virgules
+  const requete = parties.filter(Boolean).join(', ');
+  // Renvoie l'adresse de recherche, avec les caractères spéciaux encodés
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(requete);
 }

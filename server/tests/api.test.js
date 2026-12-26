@@ -77,4 +77,22 @@ describe('API Go Finder (sans base de données)', () => {
     // La réponse contient la liste des champs invalides
     expect(Array.isArray(res.body.details)).toBe(true);
   });
+
+  // Test : un simple utilisateur ne peut pas mettre un événement à la une
+  test('PATCH /admin/evenements/1/sponsor avec un USER : 403', async () => {
+    const res = await request(app)
+      .patch('/api/v1/admin/evenements/1/sponsor')
+      .set('Authorization', 'Bearer ' + jeton('USER'))
+      .send({ estSponsorise: true });
+    expect(res.status).toBe(403);
+  });
+
+  // Test : une valeur invalide est refusée par un administrateur avant tout accès à la base
+  test('PATCH sponsor avec une valeur invalide : 400', async () => {
+    const res = await request(app)
+      .patch('/api/v1/admin/evenements/1/sponsor')
+      .set('Authorization', 'Bearer ' + jeton('ADMIN'))
+      .send({ estSponsorise: 'oui' });
+    expect(res.status).toBe(400);
+  });
 });

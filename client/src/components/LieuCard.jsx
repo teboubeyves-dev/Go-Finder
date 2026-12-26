@@ -1,35 +1,42 @@
-// Importe Link pour naviguer sans recharger la page
-import { Link } from 'react-router-dom';
 // Importe l'affichage des étoiles
 import Etoiles from './Etoiles';
 
-// Fiche résumée d'un lieu dans une liste
-export default function LieuCard({ lieu }) {
-  // Rend la fiche ; toute la carte est un lien vers le détail
+// Carte de lieu : image en fond, catégorie, nom, quartier et note
+export default function LieuCard({ lieu, grand = false, onOpen }) {
+  // Rend la carte ; "grand" sert aux lieux sponsors (formule PREMIUM)
   return (
-    <Link to={'/lieux/' + lieu.id} className="fiche">
-      {/* Photo si elle existe, sinon un bloc coloré avec l'icône de la catégorie */}
+    <article className={grand ? 'carte carte--grand' : 'carte'}>
+      {/* Photo du lieu, ou un fond coloré avec l'initiale du nom */}
       {lieu.photo ? (
-        <img className="fiche__image" src={lieu.photo} alt="" loading="lazy" />
+        <img className="carte__image" src={lieu.photo} alt="" loading="lazy" />
       ) : (
-        <div className="fiche__image fiche__image--vide" aria-hidden="true">
-          {lieu.nom.charAt(0).toUpperCase()}
+        <div className="carte__image carte__image--vide" aria-hidden="true">
+          {/* Première lettre du nom, en grand */}
+          <span className="carte__initiale">{lieu.nom.charAt(0).toUpperCase()}</span>
         </div>
       )}
-      {/* Contenu textuel de la fiche */}
-      <div className="fiche__corps">
-        {/* Nom du lieu */}
-        <h3>{lieu.nom}</h3>
-        {/* Catégorie et quartier */}
-        <p className="fiche__meta">
-          {lieu.categorie?.nom}
-          {lieu.quartier ? ', ' + lieu.quartier : ''}
-        </p>
+      {/* Dégradé sombre pour la lisibilité */}
+      <div className="carte__voile" aria-hidden="true" />
+      {/* Bandeau du haut : catégorie à gauche, badge à droite */}
+      <div className="carte__haut">
+        {/* Catégorie du lieu */}
+        <span className="carte__pastille">{lieu.categorie?.nom}</span>
+        {/* Badge pour les lieux mis en avant */}
+        {lieu.formule !== 'GRATUIT' && <span className="carte__pastille carte__pastille--jaune">Recommandé</span>}
+      </div>
+      {/* Bas de la carte : nom, quartier, note */}
+      <div className="carte__bas">
+        {/* Le nom est un bouton qui rend toute la carte cliquable */}
+        <h3 className="carte__titre">
+          <button type="button" className="carte__lien" onClick={() => onOpen(lieu.id)}>
+            {lieu.nom}
+          </button>
+        </h3>
+        {/* Quartier */}
+        <p className="carte__meta">{lieu.quartier}</p>
         {/* Note moyenne */}
         <Etoiles note={lieu.noteMoyenne} nombre={lieu.nbAvis} />
-        {/* Badge pour les formules mises en avant */}
-        {lieu.formule !== 'GRATUIT' && <span className="badge badge--jaune">Recommandé</span>}
       </div>
-    </Link>
+    </article>
   );
 }

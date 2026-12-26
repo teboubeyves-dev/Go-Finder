@@ -83,6 +83,21 @@ export default function AdminLieux({ surChangement }) {
     }
   }
 
+  // Change la formule commerciale d'un lieu (PREMIUM = grande carte)
+  async function changerFormule(lieu, formule) {
+    // Efface l'erreur précédente
+    setErreur('');
+    try {
+      // Enregistre la nouvelle formule
+      await modifierLieu(lieu.id, { formule });
+      // Recharge
+      apresAction();
+    } catch (err) {
+      // Affiche l'erreur
+      setErreur(extraireErreur(err));
+    }
+  }
+
   // Supprime définitivement un lieu (après confirmation)
   async function supprimer(id) {
     // Efface l'erreur précédente
@@ -141,6 +156,15 @@ export default function AdminLieux({ surChangement }) {
               {l.quartier ? ', ' + l.quartier : ''}
             </span>
             <span className={l.estVisible ? 'badge' : 'badge badge--refuse'}>{l.estVisible ? 'Visible' : 'Masqué'}</span>
+            {/* Formule commerciale : PREMIUM donne une grande carte */}
+            <label htmlFor={'formule-' + l.id} className="fiche__meta">
+              Formule
+            </label>
+            <select id={'formule-' + l.id} className="selecteur" value={l.formule} onChange={(e) => changerFormule(l, e.target.value)}>
+              <option value="GRATUIT">Gratuit</option>
+              <option value="STANDARD">Standard</option>
+              <option value="PREMIUM">Premium (grande carte)</option>
+            </select>
             {/* Actions : masquer/afficher et supprimer en deux temps */}
             <div className="actions">
               <button type="button" className="bouton bouton--simple" onClick={() => basculerVisibilite(l)}>

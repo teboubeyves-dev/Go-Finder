@@ -707,3 +707,566 @@ img {
     scroll-behavior: auto !important;
   }
 }
+
+/* ======================================================================
+   DESIGN V2 : bords arrondis, survols, cartes à image, fenêtre de détail
+   Ces règles sont placées en fin de fichier : elles remplacent les précédentes.
+   ====================================================================== */
+
+/* Variables supplémentaires */
+:root {
+  /* Rayon des grands éléments (cartes) */
+  --rayon: 22px;
+  /* Ombre portée utilisée au survol */
+  --ombre: 0 12px 32px rgba(7, 27, 68, 0.22);
+}
+
+/* ----- Boutons arrondis avec survol ----- */
+.bouton {
+  /* Forme de pilule */
+  border-radius: 999px;
+  /* Transition douce au survol */
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Survol : le bouton se soulève et s'assombrit */
+.bouton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--ombre);
+  background: var(--bleu-fonce);
+  border-color: var(--bleu-fonce);
+  color: #fff;
+}
+
+/* Survol du bouton jaune */
+.bouton--jaune:hover:not(:disabled) {
+  background: #ffd93d;
+  border-color: #ffd93d;
+  color: var(--encre);
+}
+
+/* Survol du bouton contour : il se remplit de bleu */
+.bouton--simple:hover:not(:disabled) {
+  background: var(--bleu);
+  border-color: var(--bleu);
+  color: #fff;
+}
+
+/* Survol du bouton de suppression */
+.bouton--danger:hover:not(:disabled) {
+  background: #8f0722;
+  border-color: #8f0722;
+}
+
+/* Dans l'en-tête, le survol met le bouton en blanc */
+.entete .bouton:hover:not(:disabled),
+.entete .bouton--simple:hover:not(:disabled) {
+  background: #fff;
+  border-color: #fff;
+  color: var(--bleu);
+}
+
+/* Liens du menu : jaune au survol */
+.menu a:hover {
+  color: var(--jaune);
+}
+
+/* ----- Puces de filtre arrondies avec survol ----- */
+.puces a,
+.puce {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+/* Survol : fond jaune */
+.puces a:hover,
+.puce:hover {
+  background: var(--jaune);
+  border-color: var(--jaune);
+  color: var(--encre);
+  transform: translateY(-2px);
+}
+
+/* La puce active reste bleue au survol */
+.puce--active:hover,
+.puce[aria-pressed='true']:hover {
+  background: var(--bleu-fonce);
+  border-color: var(--bleu-fonce);
+  color: #fff;
+}
+
+/* ----- Lien "Tout voir" et "Retour" en pastille ----- */
+.lien-pastille {
+  display: inline-block;
+  padding: 0.4rem 1.1rem;
+  border: 1.5px solid var(--bleu);
+  border-radius: 999px;
+  color: var(--bleu);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+/* Survol : la pastille se remplit */
+.lien-pastille:hover {
+  background: var(--bleu);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* ----- Champs et blocs arrondis ----- */
+.champ input,
+.champ textarea,
+.champ select,
+.filtres input,
+.selecteur {
+  border-radius: 14px;
+}
+
+/* Sélecteur de formule dans l'administration */
+.selecteur {
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  border: 1.5px solid #8793ad;
+  background: #fff;
+  color: var(--encre);
+}
+
+/* Blocs de l'administration et des listes */
+.liste__element,
+.compteur {
+  border-radius: 16px;
+}
+
+/* Badges en pilule */
+.badge {
+  border-radius: 999px;
+}
+
+/* ----- Bandeau d'accueil avec image de fond ----- */
+.hero {
+  /* Couleur de secours si aucune image n'est disponible */
+  background-color: var(--bleu-fonce);
+  /* Trois couches : voile sombre, photo personnelle (si elle existe), illustration par défaut */
+  background-image: linear-gradient(180deg, rgba(7, 27, 68, 0.78) 0%, rgba(7, 27, 68, 0.45) 100%), url('/images/hero.jpg'), url('/images/hero.svg');
+  /* L'image couvre tout le bandeau */
+  background-size: cover;
+  /* L'image est centrée */
+  background-position: center;
+  /* Coins du bas arrondis */
+  border-radius: 0 0 36px 36px;
+  /* Bandeau plus haut */
+  padding: 3.5rem 0 4.5rem;
+}
+
+/* Barre de recherche arrondie */
+.recherche input {
+  border-radius: 999px;
+  padding-left: 1.4rem;
+}
+
+/* ----- Tuiles de catégories ----- */
+.tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+
+/* Une tuile : lien en forme de pilule */
+.tuile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.9rem 1.3rem;
+  background: #fff;
+  border: 1.5px solid var(--ligne);
+  border-radius: 999px;
+  color: var(--encre);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Survol : la tuile devient bleue et se soulève */
+.tuile:hover {
+  background: var(--bleu);
+  border-color: var(--bleu);
+  color: #fff;
+  transform: translateY(-3px);
+  box-shadow: var(--ombre);
+}
+
+/* Tuile des événements : jaune */
+.tuile--jaune {
+  background: var(--jaune);
+  border-color: var(--jaune);
+}
+
+/* ----- Grille de cartes ----- */
+.grille-cartes {
+  display: grid;
+  /* Colonnes de 240 px minimum, autant que la largeur le permet */
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  /* Hauteur d'une ligne : une carte normale occupe 2 lignes */
+  grid-auto-rows: 150px;
+  /* Les cartes comblent les trous laissés par les grandes cartes */
+  grid-auto-flow: dense;
+  gap: 1rem;
+}
+
+/* Carte (lieu ou événement) */
+.carte {
+  position: relative;
+  /* Carte normale : 2 lignes de haut */
+  grid-row: span 2;
+  border-radius: var(--rayon);
+  overflow: hidden;
+  background: var(--bleu-fonce);
+  color: #fff;
+  isolation: isolate;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Survol : la carte se soulève */
+.carte:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--ombre);
+}
+
+/* Focus clavier : contour jaune autour de la carte entière */
+.carte:focus-within {
+  outline: 3px solid var(--jaune);
+  outline-offset: 2px;
+}
+
+/* Grande carte (sponsor) : 3 lignes sur téléphone */
+.carte--grand {
+  grid-row: span 3;
+}
+
+/* Grande carte sur grand écran : 2 colonnes et 4 lignes */
+@media (min-width: 760px) {
+  .carte--grand {
+    grid-column: span 2;
+    grid-row: span 4;
+  }
+}
+
+/* Image de fond de la carte */
+.carte__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+/* Survol : l'image grossit légèrement */
+.carte:hover .carte__image {
+  transform: scale(1.06);
+}
+
+/* Fond de remplacement quand il n'y a pas d'image */
+.carte__image--vide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--bleu) 0%, var(--bleu-fonce) 100%);
+}
+
+/* Initiale affichée à la place d'une photo */
+.carte__initiale {
+  font-size: 4rem;
+  font-weight: 800;
+  color: var(--jaune);
+  opacity: 0.9;
+}
+
+/* Voile sombre pour la lisibilité du texte */
+.carte__voile {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.88) 100%);
+}
+
+/* Bandeau du haut de la carte */
+.carte__haut {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  z-index: 1;
+}
+
+/* Groupe date + étiquette */
+.carte__groupe {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Badge de date */
+.carte__date {
+  background: #fff;
+  color: var(--encre);
+  border-radius: 12px;
+  padding: 0.25rem 0.6rem;
+  text-align: center;
+  line-height: 1.1;
+}
+
+/* Numéro du jour */
+.carte__date strong {
+  display: block;
+  font-size: 1.35rem;
+}
+
+/* Mois abrégé */
+.carte__date span {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Pastille d'information sur la carte */
+.carte__pastille {
+  display: inline-block;
+  background: rgba(20, 33, 61, 0.78);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Pastille jaune (à la une, prix, recommandé) */
+.carte__pastille--jaune {
+  background: var(--jaune);
+  color: var(--encre);
+}
+
+/* Bas de la carte : texte */
+.carte__bas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1rem;
+  z-index: 1;
+}
+
+/* Titre de la carte */
+.carte__titre {
+  margin: 0 0 0.3rem;
+  font-size: 1.15rem;
+  color: #fff;
+}
+
+/* Titre plus grand sur une grande carte */
+.carte--grand .carte__titre {
+  font-size: 1.7rem;
+}
+
+/* Le bouton du titre n'a aucun style de bouton */
+.carte__lien {
+  all: unset;
+  cursor: pointer;
+}
+
+/* Cette zone invisible rend TOUTE la carte cliquable */
+.carte__lien::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+/* Informations secondaires de la carte */
+.carte__meta {
+  margin: 0 0 0.4rem;
+  color: #e7ecf7;
+  font-size: 0.9rem;
+}
+
+/* Ligne de pastilles du bas */
+.carte__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* Étoiles lisibles sur fond sombre */
+.carte .etoiles {
+  color: var(--jaune);
+}
+
+/* Nombre d'avis sur fond sombre */
+.carte .etoiles__nombre {
+  color: #dbe4f7;
+}
+
+/* ----- Fenêtre de détail ----- */
+.modale {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(7, 27, 68, 0.78);
+  overflow-y: auto;
+}
+
+/* Boîte de la fenêtre */
+.modale__boite {
+  position: relative;
+  width: min(980px, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 28px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+/* Bouton de fermeture rond */
+.modale__fermer {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 5;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 33, 61, 0.88);
+  color: #fff;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+/* Survol de la fermeture */
+.modale__fermer:hover {
+  background: var(--jaune);
+  color: var(--encre);
+  transform: rotate(90deg);
+}
+
+/* Contenu détaillé : une colonne sur téléphone */
+.contenu {
+  display: grid;
+  grid-template-columns: 1fr;
+  background: #fff;
+  border-radius: 28px;
+  overflow: hidden;
+}
+
+/* Colonne visuelle */
+.contenu__visuel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  background: linear-gradient(135deg, var(--bleu) 0%, var(--bleu-fonce) 100%);
+}
+
+/* Image du détail */
+.contenu__visuel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Colonne des informations */
+.contenu__corps {
+  padding: 1.5rem;
+}
+
+/* Sous-titre du détail */
+.contenu__sous-titre {
+  margin-top: 1.5rem;
+}
+
+/* Sur grand écran : visuel à gauche, informations à droite */
+@media (min-width: 760px) {
+  .contenu {
+    grid-template-columns: 5fr 6fr;
+  }
+
+  .contenu__visuel {
+    min-height: 100%;
+  }
+}
+
+/* ----- Pied de page ----- */
+.pied {
+  background: var(--bleu-fonce);
+  color: #dbe4f7;
+  margin-top: 3rem;
+  padding: 2.5rem 0 1.5rem;
+  border-radius: 32px 32px 0 0;
+}
+
+/* Colonnes du pied de page */
+.pied__grille {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+/* Sur grand écran : trois colonnes */
+@media (min-width: 760px) {
+  .pied__grille {
+    grid-template-columns: 2fr 1fr 1.4fr;
+  }
+}
+
+/* Titres du pied de page */
+.pied h2 {
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+/* Listes du pied de page */
+.pied ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Éléments de liste */
+.pied li {
+  margin: 0.45rem 0;
+}
+
+/* Liens du pied de page */
+.pied a {
+  color: #dbe4f7;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+/* Survol : jaune et souligné */
+.pied a:hover {
+  color: var(--jaune);
+  text-decoration: underline;
+}
+
+/* Ligne de bas de page */
+.pied__bas {
+  margin: 2rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 0.9rem;
+  max-width: none;
+}

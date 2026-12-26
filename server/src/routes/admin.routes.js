@@ -29,6 +29,13 @@ router.patch(
   validate(evenements.statut),
   evenementsCtrl.changerStatut,
 );
+// Mise à la une (ou retrait) d'un événement
+router.patch(
+  '/evenements/:id/sponsor',
+  validate(common.id, 'params'),
+  validate(evenements.sponsor),
+  evenementsCtrl.changerSponsoring,
+);
 // Liste des lieux, masqués inclus
 router.get('/lieux', validate(common.pagination, 'query'), lieuxCtrl.listerAdmin);
 // Liste des messages de contact

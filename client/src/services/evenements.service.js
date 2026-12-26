@@ -48,3 +48,11 @@ export async function changerStatut(id, donnees) {
   // Renvoie l'événement mis à jour
   return data;
 }
+
+// ADMIN : met un événement à la une (grande carte) ou l'en retire
+export async function changerSponsoring(id, estSponsorise) {
+  // Envoie { estSponsorise }
+  const { data } = await api.patch('/admin/evenements/' + id + '/sponsor', { estSponsorise });
+  // Renvoie l'événement mis à jour
+  return data;
+}

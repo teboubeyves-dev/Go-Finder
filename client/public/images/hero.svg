@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#071b44"/>
+      <stop offset="0.55" stop-color="#1b3f8f"/>
+      <stop offset="1" stop-color="#f0a030"/>
+    </linearGradient>
+    <radialGradient id="soleil" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fecb00"/>
+      <stop offset="1" stop-color="#fecb00" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="700" fill="url(#ciel)"/>
+  <circle cx="1180" cy="520" r="260" fill="url(#soleil)"/>
+  <circle cx="1180" cy="520" r="90" fill="#fecb00"/>
+  <path d="M0 640 L0 560 L90 560 L90 520 L150 520 L150 580 L240 580 L240 540 L300 540 L300 600 L400 600 L400 520 L470 520 L470 570 L560 570 L560 610 L680 610 L680 550 L740 550 L740 590 L860 590 L860 530 L920 530 L920 580 L1040 580 L1040 620 L1160 620 L1160 560 L1230 560 L1230 600 L1340 600 L1340 540 L1410 540 L1410 590 L1500 590 L1500 560 L1600 560 L1600 700 L0 700 Z" fill="#071b44"/>
+</svg>
