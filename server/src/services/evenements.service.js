@@ -131,5 +131,11 @@ function changerSponsoring(id, estSponsorise) {
   });
 }
 
+// Supprime définitivement un événement
+function supprimer(id) {
+  // Aucune autre table ne dépend d'un événement : la suppression est sans risque pour le reste des données
+  return prisma.evenement.delete({ where: { id } });
+}
+
 // Exporte les fonctions
-module.exports = { listerPublics, obtenirPublic, soumettre, mesSoumissions, listerAdmin, changerStatut, changerSponsoring };
+module.exports = { listerPublics, obtenirPublic, soumettre, mesSoumissions, listerAdmin, changerStatut, changerSponsoring, supprimer };

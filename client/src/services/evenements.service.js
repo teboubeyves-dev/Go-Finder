@@ -56,3 +56,9 @@ export async function changerSponsoring(id, estSponsorise) {
   // Renvoie l'événement mis à jour
   return data;
 }
+
+// ADMIN : supprime définitivement un événement
+export async function supprimerEvenement(id) {
+  // Appelle DELETE (réponse sans contenu)
+  await api.delete('/admin/evenements/' + id);
+}

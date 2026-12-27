@@ -137,4 +137,26 @@ describe('API Go Finder (sans base de données)', () => {
       delete process.env.CLOUDINARY_API_SECRET;
     }
   });
+
+  // Test : supprimer un événement sans être connecté est refusé
+  test('DELETE /admin/evenements/1 sans jeton : 401', async () => {
+    const res = await request(app).delete('/api/v1/admin/evenements/1');
+    expect(res.status).toBe(401);
+  });
+
+  // Test : un simple utilisateur ne peut pas supprimer un événement
+  test('DELETE /admin/evenements/1 avec un USER : 403', async () => {
+    const res = await request(app)
+      .delete('/api/v1/admin/evenements/1')
+      .set('Authorization', 'Bearer ' + jeton('USER'));
+    expect(res.status).toBe(403);
+  });
+
+  // Test : un identifiant invalide est refusé avant tout accès à la base
+  test('DELETE /admin/evenements/abc avec un ADMIN : 400', async () => {
+    const res = await request(app)
+      .delete('/api/v1/admin/evenements/abc')
+      .set('Authorization', 'Bearer ' + jeton('ADMIN'));
+    expect(res.status).toBe(400);
+  });
 });

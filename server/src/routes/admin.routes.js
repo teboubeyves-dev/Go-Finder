@@ -36,6 +36,8 @@ router.patch(
   validate(evenements.sponsor),
   evenementsCtrl.changerSponsoring,
 );
+// Suppression définitive d'un événement
+router.delete('/evenements/:id', validate(common.id, 'params'), evenementsCtrl.supprimer);
 // Liste des lieux, masqués inclus
 router.get('/lieux', validate(common.pagination, 'query'), lieuxCtrl.listerAdmin);
 // Liste des messages de contact

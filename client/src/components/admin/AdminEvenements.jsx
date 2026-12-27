@@ -3,7 +3,7 @@ import { useState } from 'react';
 // Importe le hook de chargement
 import useFetch from '../../hooks/useFetch';
 // Importe les appels API et l'extraction d'erreur
-import { changerSponsoring, changerStatut, listerEvenementsAdmin } from '../../services/evenements.service';
+import { changerSponsoring, changerStatut, listerEvenementsAdmin, supprimerEvenement } from '../../services/evenements.service';
 import { extraireErreur } from '../../services/api';
 // Importe le formatage de date et les composants
 import { formaterDate } from '../../utils/format';
@@ -27,6 +27,8 @@ export default function AdminEvenements({ surChangement }) {
   const [refusId, setRefusId] = useState(null);
   // Motif de refus saisi
   const [motif, setMotif] = useState('');
+  // Identifiant de l'événement dont la suppression attend confirmation (null = aucun)
+  const [suppressionId, setSuppressionId] = useState(null);
   // Erreur et état d'une action
   const [erreur, setErreur] = useState('');
   const [enCours, setEnCours] = useState(false);
@@ -42,6 +44,8 @@ export default function AdminEvenements({ surChangement }) {
       await action();
       // Ferme le champ de motif
       setRefusId(null);
+      // Ferme la confirmation de suppression
+      setSuppressionId(null);
       setMotif('');
       // Recharge la liste
       liste.recharger();
@@ -120,6 +124,24 @@ export default function AdminEvenements({ surChangement }) {
                 {e.statut === 'APPROUVE' && (
                   <button type="button" className="bouton bouton--jaune" disabled={enCours} onClick={() => agir(() => changerSponsoring(e.id, !e.estSponsorise))}>
                     {e.estSponsorise ? 'Retirer de la une' : 'Mettre à la une'}
+                  </button>
+                )}
+                {/* Suppression définitive, en deux temps pour éviter les erreurs */}
+                {suppressionId === e.id ? (
+                  <>
+                    {/* Confirme la suppression */}
+                    <button type="button" className="bouton bouton--danger" disabled={enCours} onClick={() => agir(() => supprimerEvenement(e.id))}>
+                      Confirmer la suppression
+                    </button>
+                    {/* Annule la suppression */}
+                    <button type="button" className="bouton bouton--simple" onClick={() => setSuppressionId(null)}>
+                      Annuler
+                    </button>
+                  </>
+                ) : (
+                  /* Demande la confirmation */
+                  <button type="button" className="bouton bouton--simple" disabled={enCours} onClick={() => setSuppressionId(e.id)}>
+                    Supprimer
                   </button>
                 )}
               </div>

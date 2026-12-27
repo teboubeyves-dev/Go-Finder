@@ -47,5 +47,13 @@ const changerSponsoring = asyncHandler(async (req, res) => {
   res.json(await service.changerSponsoring(req.params.id, req.body.estSponsorise));
 });
 
+// DELETE /admin/evenements/:id
+const supprimer = asyncHandler(async (req, res) => {
+  // Supprime l'événement (erreur P2025 gérée s'il n'existe pas)
+  await service.supprimer(req.params.id);
+  // 204 = succès sans contenu
+  res.status(204).send();
+});
+
 // Exporte les contrôleurs
-module.exports = { listerPublics, obtenirPublic, soumettre, mesSoumissions, listerAdmin, changerStatut, changerSponsoring };
+module.exports = { listerPublics, obtenirPublic, soumettre, mesSoumissions, listerAdmin, changerStatut, changerSponsoring, supprimer };
