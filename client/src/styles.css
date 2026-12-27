@@ -1327,3 +1327,41 @@ img {
   outline-offset: 2px;
   box-shadow: 0 0 0 5px var(--bleu-fonce);
 }
+
+/* ----- Ajustements : espacement de l'en-tête et hauteur du bandeau d'accueil ----- */
+/* En-tête : plus d'espace entre le logo et le menu, et autour de la barre */
+.entete__interieur {
+  column-gap: 2rem;
+  row-gap: 0.5rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+/* Logo : marge à droite pour ne pas coller le menu */
+.logo {
+  margin-right: 1rem;
+}
+
+/* Le bouton "Créer un compte" du menu garde un vrai espace autour du texte (la règle ".menu a" le réduisait à zéro sur les côtés) */
+.menu a.bouton {
+  padding: 0.55rem 1.3rem;
+}
+
+/* Bandeau d'accueil : un peu moins haut que la version précédente */
+.hero {
+  min-height: 440px;
+}
+
+/* Grand écran : menu aligné à droite, qui passe à la ligne si besoin, et bandeau à 520 px */
+@media (min-width: 760px) {
+  .menu {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem 1.75rem;
+    margin-left: auto;
+  }
+
+  .hero {
+    min-height: 520px;
+  }
+}
