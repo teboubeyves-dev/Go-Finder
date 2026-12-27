@@ -1352,12 +1352,25 @@ img {
   min-height: 440px;
 }
 
+<<<<<<< HEAD
 /* Bandeau d'accueil à 520 px dès 760 px de large */
 @media (min-width: 760px) {
+=======
+/* Grand écran : menu aligné à droite, qui passe à la ligne si besoin, et bandeau à 520 px */
+@media (min-width: 760px) {
+  .menu {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem 1.75rem;
+    margin-left: auto;
+  }
+
+>>>>>>> 1d9574708ab35ca0420b5002e79efc1a41509385
   .hero {
     min-height: 520px;
   }
 }
+<<<<<<< HEAD
 
 /* Entre 760 et 1199 px : il y a trop de liens pour tenir sur une ligne, le menu reste donc replié derrière le bouton "Menu" */
 @media (min-width: 760px) and (max-width: 1199px) {
@@ -1405,3 +1418,5 @@ img {
     white-space: nowrap;
   }
 }
+=======
+>>>>>>> 1d9574708ab35ca0420b5002e79efc1a41509385
