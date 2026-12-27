@@ -1352,16 +1352,56 @@ img {
   min-height: 440px;
 }
 
-/* Grand écran : menu aligné à droite, qui passe à la ligne si besoin, et bandeau à 520 px */
+/* Bandeau d'accueil à 520 px dès 760 px de large */
 @media (min-width: 760px) {
+  .hero {
+    min-height: 520px;
+  }
+}
+
+/* Entre 760 et 1199 px : il y a trop de liens pour tenir sur une ligne, le menu reste donc replié derrière le bouton "Menu" */
+@media (min-width: 760px) and (max-width: 1199px) {
+  /* Le bouton "Menu" reste visible */
+  .entete__bouton {
+    display: inline-block;
+  }
+
+  /* Le menu est masqué par défaut et s'affiche en colonne quand on l'ouvre */
   .menu {
-    flex-wrap: wrap;
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    gap: 0.25rem;
+    padding-top: 0.75rem;
+    margin-left: 0;
+  }
+
+  /* Menu ouvert */
+  .menu--ouvert {
+    display: flex;
+  }
+}
+
+/* Dès 1200 px : tout le menu tient sur UNE seule ligne, à droite du logo */
+@media (min-width: 1200px) {
+  /* Barre d'en-tête un peu plus large que le contenu de la page */
+  .entete__interieur.conteneur {
+    max-width: 1320px;
+  }
+
+  /* Menu sur une ligne, aligné à droite, avec de l'espace entre les liens */
+  .menu {
+    flex-wrap: nowrap;
     justify-content: flex-end;
-    gap: 0.75rem 1.75rem;
+    align-items: center;
+    gap: 0.5rem 1.4rem;
     margin-left: auto;
   }
 
-  .hero {
-    min-height: 520px;
+  /* Les libellés ne se coupent jamais sur deux lignes */
+  .menu a,
+  .menu .bouton {
+    white-space: nowrap;
   }
 }
