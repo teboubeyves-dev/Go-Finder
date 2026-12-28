@@ -1,25 +1,11 @@
 // Importe l'état local
 import { useState } from 'react';
-// Importe l'envoi d'image et l'extraction d'erreur
+// Importe l'envoi d'image
 import { televerserImage } from '../services/uploads.service';
-import { extraireErreur } from '../services/api';
+// Importe les contrôles et messages communs
+import { erreurFichier, messageEnvoi } from '../utils/images';
 
-// Types de fichiers acceptés
-const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-// Taille maximale : 5 Mo
-const TAILLE_MAX = 5 * 1024 * 1024;
-
-// Transforme une erreur en message lisible
-function messageEnvoi(erreur) {
-  // Erreur renvoyée par notre API (non connecté, service non configuré...)
-  if (erreur.response) return extraireErreur(erreur);
-  // Erreur réseau du navigateur (fetch)
-  if (erreur instanceof TypeError) return "Impossible de joindre le service d'images. Vérifiez votre connexion.";
-  // Message renvoyé par Cloudinary ou message par défaut
-  return erreur.message || "Échec de l'envoi de l'image.";
-}
-
-// Champ de formulaire pour choisir une photo ou une affiche et l'envoyer
+// Champ de formulaire pour choisir UNE photo ou une affiche et l'envoyer
 export default function ChampImage({ id, label, valeur, onChange, erreur }) {
   // true pendant l'envoi
   const [envoi, setEnvoi] = useState(false);
@@ -36,23 +22,17 @@ export default function ChampImage({ id, label, valeur, onChange, erreur }) {
     if (!fichier) return;
     // Efface l'erreur précédente
     setErreurEnvoi('');
-    // Contrôle le format
-    if (!TYPES.includes(fichier.type)) {
-      setErreurEnvoi('Format non accepté : utilisez une image JPG, PNG ou WebP.');
-      return;
-    }
-    // Contrôle la taille
-    if (fichier.size > TAILLE_MAX) {
-      setErreurEnvoi('Image trop lourde : 5 Mo maximum.');
+    // Contrôle le format et la taille
+    const probleme = erreurFichier(fichier);
+    if (probleme) {
+      setErreurEnvoi(probleme);
       return;
     }
     // Début de l'envoi
     setEnvoi(true);
     try {
-      // Envoie l'image et récupère son adresse
-      const adresse = await televerserImage(fichier);
-      // Transmet l'adresse au formulaire
-      onChange(adresse);
+      // Envoie l'image et transmet son adresse au formulaire
+      onChange(await televerserImage(fichier));
     } catch (e2) {
       // Affiche l'erreur
       setErreurEnvoi(messageEnvoi(e2));

@@ -10,10 +10,11 @@ import { sansVides, validerEvenement } from '../utils/validators';
 import { versIso } from '../utils/format';
 import Champ from '../components/Champ';
 import ChampImage from '../components/ChampImage';
+import ChampImages from '../components/ChampImages';
 import { MessageErreur } from '../components/Etat';
 
 // Valeurs initiales du formulaire (toutes vides)
-const VIDE = { titre: '', description: '', dateDebut: '', dateFin: '', lieuNom: '', adresse: '', quartier: '', photo: '', prix: '', lienBilletterie: '' };
+const VIDE = { titre: '', description: '', dateDebut: '', dateFin: '', lieuNom: '', adresse: '', quartier: '', photo: '', photos: [], prix: '', lienBilletterie: '' };
 
 // Page de soumission d'un événement (réservée aux utilisateurs connectés)
 export default function SoumettreEvenement() {
@@ -56,6 +57,7 @@ export default function SoumettreEvenement() {
         adresse: valeurs.adresse.trim(),
         quartier: valeurs.quartier.trim(),
         photo: valeurs.photo.trim(),
+        photos: valeurs.photos,
         prix: valeurs.prix.trim(),
         lienBilletterie: valeurs.lienBilletterie.trim(),
       });
@@ -115,6 +117,8 @@ export default function SoumettreEvenement() {
         <Champ id="prix" label="Prix (ex : Gratuit, 2000 FCFA)" valeur={valeurs.prix} onChange={modifier} />
         {/* Affiche ou photo : choisie sur l'appareil puis envoyée à Cloudinary */}
         <ChampImage id="photo" label="Affiche ou photo (facultatif)" valeur={valeurs.photo} onChange={(adresse) => setValeurs((v) => ({ ...v, photo: adresse }))} erreur={erreurs.photo} />
+        {/* Photos supplémentaires : elles s'affichent dans la galerie de la page de détail */}
+        <ChampImages id="photos" label="Photos supplémentaires (facultatif)" valeurs={valeurs.photos} onChange={(adresses) => setValeurs((v) => ({ ...v, photos: adresses }))} />
         {/* Billetterie */}
         <Champ id="lienBilletterie" label="Lien de billetterie (facultatif)" type="url" valeur={valeurs.lienBilletterie} onChange={modifier} erreur={erreurs.lienBilletterie} />
         {/* Erreur du serveur */}

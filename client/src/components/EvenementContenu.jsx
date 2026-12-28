@@ -5,8 +5,10 @@ import useFetch from '../hooks/useFetch';
 // Importe l'appel API
 import { obtenirEvenement } from '../services/evenements.service';
 // Importe les utilitaires et composants
-import { etiquetteDate, formaterDate, lienItineraire, optimiserImage } from '../utils/format';
+import { etiquetteDate, formaterDate, lienItineraire } from '../utils/format';
+import { rassemblerImages } from '../utils/images';
 import { Chargement, MessageErreur } from './Etat';
+import Galerie from './Galerie';
 
 // Contenu détaillé d'un événement : titre, description, dates, lieu, prix, billetterie (cahier des charges F-11)
 export default function EvenementContenu({ id, dansModale = false }) {
@@ -28,9 +30,9 @@ export default function EvenementContenu({ id, dansModale = false }) {
   // Rend le contenu : visuel à gauche, informations à droite sur grand écran
   return (
     <div className="contenu">
-      {/* Colonne visuelle : affiche ou fond coloré */}
+      {/* Colonne visuelle : galerie d'affiches et de photos, affichées en entier */}
       <div className="contenu__visuel">
-        {evenement.photo ? <img className="contenu__affiche" src={optimiserImage(evenement.photo, 1000)} alt={'Affiche : ' + evenement.titre} /> : <span className="carte__initiale" aria-hidden="true">{evenement.titre.charAt(0).toUpperCase()}</span>}
+        <Galerie images={rassemblerImages(evenement.photo, evenement.photos)} alt={'Affiche : ' + evenement.titre} initiale={evenement.titre.charAt(0).toUpperCase()} ajuster="contain" />
       </div>
       {/* Colonne des informations */}
       <div className="contenu__corps">

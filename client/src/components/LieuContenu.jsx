@@ -9,10 +9,12 @@ import useAuth from '../hooks/useAuth';
 import { ajouterAvis, obtenirLieu } from '../services/lieux.service';
 import { extraireErreur } from '../services/api';
 // Importe les utilitaires et composants
-import { lienItineraire, optimiserImage } from '../utils/format';
+import { lienItineraire } from '../utils/format';
+import { rassemblerImages } from '../utils/images';
 import { sansVides } from '../utils/validators';
 import Champ from './Champ';
 import Etoiles from './Etoiles';
+import Galerie from './Galerie';
 import { Chargement, MessageErreur } from './Etat';
 
 // Contenu détaillé d'un lieu : description, adresse, contacts, photo et avis (cahier des charges F-04)
@@ -65,9 +67,9 @@ export default function LieuContenu({ id, dansModale = false }) {
   // Rend le contenu : visuel à gauche, informations à droite sur grand écran
   return (
     <div className="contenu">
-      {/* Colonne visuelle : photo ou initiale */}
+      {/* Colonne visuelle : galerie de photos, ou initiale s'il n'y en a pas */}
       <div className="contenu__visuel">
-        {lieu.photo ? <img src={optimiserImage(lieu.photo, 1000)} alt={'Photo de ' + lieu.nom} /> : <span className="carte__initiale" aria-hidden="true">{lieu.nom.charAt(0).toUpperCase()}</span>}
+        <Galerie images={rassemblerImages(lieu.photo, lieu.photos)} alt={'Photo de ' + lieu.nom} initiale={lieu.nom.charAt(0).toUpperCase()} />
       </div>
       {/* Colonne des informations */}
       <div className="contenu__corps">

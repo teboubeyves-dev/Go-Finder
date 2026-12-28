@@ -1423,3 +1423,171 @@ img {
 .section-passes .grille-cartes {
   margin-top: 1.25rem;
 }
+
+/* ----- Galerie de photos (page de détail) ----- */
+/* La galerie occupe toute la colonne visuelle */
+.galerie {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  width: 100%;
+}
+
+/* Zone de la grande image : les flèches se placent par-dessus */
+.galerie__principale {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}
+
+/* Grande image : remplit le cadre en le recadrant si besoin */
+.galerie__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Affiche d'événement : visible en entier, sans découpe du texte */
+.contenu__visuel .galerie__image--contain {
+  object-fit: contain;
+  max-height: 80vh;
+}
+
+/* Flèches de navigation rondes */
+.galerie__fleche {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 33, 61, 0.82);
+  color: #fff;
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Flèche de gauche */
+.galerie__fleche--gauche {
+  left: 0.6rem;
+}
+
+/* Flèche de droite */
+.galerie__fleche--droite {
+  right: 0.6rem;
+}
+
+/* Survol d'une flèche : jaune */
+.galerie__fleche:hover {
+  background: var(--jaune);
+  color: var(--encre);
+}
+
+/* Compteur "2 / 4" en bas à droite de l'image */
+.galerie__compteur {
+  position: absolute;
+  bottom: 0.6rem;
+  right: 0.6rem;
+  padding: 0.15rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(20, 33, 61, 0.82);
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+/* Bande des miniatures, défilante si elles sont nombreuses */
+.galerie__miniatures {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+  overflow-x: auto;
+  background: rgba(7, 27, 68, 0.92);
+}
+
+/* Une miniature */
+.galerie__miniature {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: none;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+/* Image d'une miniature */
+.galerie__miniature img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Miniature affichée : contour jaune */
+.galerie__miniature[aria-current='true'] {
+  border-color: var(--jaune);
+}
+
+/* Survol d'une miniature */
+.galerie__miniature:hover {
+  transform: translateY(-2px);
+}
+
+/* ----- Champ d'envoi de plusieurs images ----- */
+/* Liste des miniatures du formulaire */
+.champ-images__liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* Une miniature du formulaire */
+.champ-images__element {
+  position: relative;
+  width: 96px;
+  height: 96px;
+}
+
+/* Image de la miniature */
+.champ-images__element img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 14px;
+  background: #e3e9f7;
+}
+
+/* Petit bouton rond pour retirer la photo */
+.champ-images__retirer {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rouge);
+  color: #fff;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Bouton visuellement désactivé quand la limite est atteinte */
+.bouton--inactif {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

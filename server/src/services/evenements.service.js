@@ -14,6 +14,7 @@ const CHAMPS_PUBLICS = {
   adresse: true,
   quartier: true,
   photo: true,
+  photos: true,
   prix: true,
   lienBilletterie: true,
   estSponsorise: true,

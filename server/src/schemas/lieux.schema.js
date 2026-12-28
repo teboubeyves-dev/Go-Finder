@@ -19,6 +19,8 @@ const base = z.object({
   siteWeb: z.string().trim().url('URL invalide').max(200).optional(),
   // Photo facultative (URL)
   photo: z.string().trim().url('URL invalide').max(255).optional(),
+  // Photos supplémentaires facultatives : 8 au maximum, chacune étant une URL
+  photos: z.array(z.string().trim().url('URL invalide').max(255)).max(8, '8 photos supplémentaires au maximum').optional(),
   // Identifiant de la catégorie
   categorieId: z.coerce.number().int().positive(),
   // Formule commerciale facultative

@@ -166,4 +166,24 @@ describe('API Go Finder (sans base de données)', () => {
     expect(res.status).toBe(400);
     expect(res.body.details[0].champ).toBe('limite');
   });
+
+  // Test : le champ photos d'un lieu doit être une liste d'adresses, sinon l'API refuse avant tout accès à la base
+  test('POST /lieux avec photos invalide : 400 sur le champ photos', async () => {
+    const res = await request(app)
+      .post('/api/v1/lieux')
+      .set('Authorization', 'Bearer ' + jeton('ADMIN'))
+      .send({ nom: 'Bar du Port', categorieId: 1, photos: 'pas-une-liste' });
+    expect(res.status).toBe(400);
+    expect(res.body.details.some((d) => d.champ === 'photos')).toBe(true);
+  });
+
+  // Test : plus de 8 photos supplémentaires est refusé
+  test('POST /lieux avec 9 photos : 400', async () => {
+    const neuf = Array.from({ length: 9 }, (_, i) => 'https://exemple.com/photo' + i + '.jpg');
+    const res = await request(app)
+      .post('/api/v1/lieux')
+      .set('Authorization', 'Bearer ' + jeton('ADMIN'))
+      .send({ nom: 'Bar du Port', categorieId: 1, photos: neuf });
+    expect(res.status).toBe(400);
+  });
 });

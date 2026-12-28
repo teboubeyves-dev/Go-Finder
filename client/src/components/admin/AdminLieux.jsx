@@ -9,11 +9,12 @@ import { extraireErreur } from '../../services/api';
 import { sansVides, urlValide } from '../../utils/validators';
 import Champ from '../Champ';
 import ChampImage from '../ChampImage';
+import ChampImages from '../ChampImages';
 import Pagination from '../Pagination';
 import { Chargement, MessageErreur, Vide } from '../Etat';
 
 // Valeurs initiales du formulaire d'ajout
-const VIDE = { nom: '', categorieId: '', quartier: '', adresse: '', telephone: '', description: '', photo: '' };
+const VIDE = { nom: '', categorieId: '', quartier: '', adresse: '', telephone: '', description: '', photo: '', photos: [] };
 
 // Onglet de gestion des lieux
 export default function AdminLieux({ surChangement }) {
@@ -138,6 +139,8 @@ export default function AdminLieux({ surChangement }) {
         <Champ id="telephone" label="Téléphone (facultatif)" valeur={valeurs.telephone} onChange={modifier} />
         <Champ id="description" label="Description (facultatif)" as="textarea" rows={3} valeur={valeurs.description} onChange={modifier} />
         <ChampImage id="photo" label="Photo du lieu (facultatif)" valeur={valeurs.photo} onChange={(adresse) => setValeurs((v) => ({ ...v, photo: adresse }))} erreur={erreurs.photo} />
+        {/* Photos supplémentaires : elles s'affichent dans la galerie de la page de détail */}
+        <ChampImages id="photos" label="Photos supplémentaires (facultatif)" valeurs={valeurs.photos} onChange={(adresses) => setValeurs((v) => ({ ...v, photos: adresses }))} />
         <button type="submit" className="bouton">
           Ajouter le lieu
         </button>

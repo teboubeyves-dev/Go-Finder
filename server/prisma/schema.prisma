@@ -71,6 +71,7 @@ model Lieu {
   telephone   String? // téléphone
   siteWeb     String? // site web
   photo       String? // adresse (URL) de la photo
+  photos      String[]  @default([]) // photos supplémentaires (adresses URL)
   noteMoyenne Float     @default(0) // moyenne des avis
   nbAvis      Int       @default(0) // nombre d'avis
   formule     Formule   @default(GRATUIT) // formule commerciale
@@ -95,6 +96,7 @@ model Evenement {
   adresse         String? // adresse
   quartier        String? // quartier
   photo           String? // URL de la photo
+  photos          String[]        @default([]) // photos supplémentaires (adresses URL)
   prix            String? // texte libre : Gratuit, 2000 FCFA...
   lienBilletterie String? // lien de billetterie
   statut          StatutEvenement @default(EN_ATTENTE) // statut de modération
