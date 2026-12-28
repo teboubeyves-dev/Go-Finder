@@ -62,3 +62,11 @@ export async function supprimerEvenement(id) {
   // Appelle DELETE (réponse sans contenu)
   await api.delete('/admin/evenements/' + id);
 }
+
+// Liste publique des événements passés (params : page, limite)
+export async function listerEvenementsPasses(params) {
+  // Envoie la pagination dans l'URL
+  const { data } = await api.get('/evenements/passes', { params });
+  // Renvoie { data, meta }
+  return data;
+}

@@ -7,10 +7,12 @@ export default function EvenementCard({ evenement, grand = false, onOpen }) {
   const { jour, mois } = jourMois(evenement.dateDebut);
   // Étiquette "Demain", "J-2", "En cours"...
   const etiquette = etiquetteDate(evenement.dateDebut, evenement.dateFin);
+  // Une étiquette vide signifie que l'événement est terminé
+  const termine = etiquette === '';
 
   // Rend la carte ; la classe "grand" en fait une carte mise en avant (sponsor)
   return (
-    <article className={grand ? 'carte carte--grand' : 'carte'}>
+    <article className={'carte' + (grand ? ' carte--grand' : '') + (termine ? ' carte--termine' : '')}>
       {/* Image de l'événement, ou un fond coloré s'il n'y en a pas */}
       {evenement.photo ? <img className="carte__image" src={optimiserImage(evenement.photo, grand ? 1200 : 700)} alt="" loading="lazy" /> : <div className="carte__image carte__image--vide" aria-hidden="true" />}
       {/* Dégradé sombre qui rend le texte lisible sur n'importe quelle image */}
@@ -24,8 +26,8 @@ export default function EvenementCard({ evenement, grand = false, onOpen }) {
             <strong>{jour}</strong>
             <span>{mois}</span>
           </div>
-          {/* Étiquette de proximité, seulement si elle existe */}
-          {etiquette && <span className="carte__pastille">{etiquette}</span>}
+          {/* Étiquette de proximité, ou "Terminé" pour un événement passé */}
+          <span className="carte__pastille">{termine ? 'Terminé' : etiquette}</span>
         </div>
         {/* Badge réservé aux événements sponsorisés */}
         {evenement.estSponsorise && <span className="carte__pastille carte__pastille--jaune">À la une</span>}

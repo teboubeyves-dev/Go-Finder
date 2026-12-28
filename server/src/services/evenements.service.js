@@ -47,6 +47,34 @@ async function listerPublics({ page, limite }) {
   return { data, meta: { total, page, limite, pages: Math.ceil(total / limite) } };
 }
 
+// Liste publique des événements passés (approuvés et terminés), du plus récent au plus ancien
+async function listerPasses({ page, limite }) {
+  // Date et heure actuelles
+  const maintenant = new Date();
+  // Conditions : c'est exactement l'inverse de la liste des événements à venir
+  const where = {
+    // Seuls les événements approuvés sont visibles
+    statut: 'APPROUVE',
+    // Terminé : date de fin passée, ou sans date de fin et début passé
+    OR: [{ dateFin: { lt: maintenant } }, { dateFin: null, dateDebut: { lt: maintenant } }],
+  };
+  // Comptage et lecture dans une transaction
+  const [total, data] = await prisma.$transaction([
+    prisma.evenement.count({ where }),
+    prisma.evenement.findMany({
+      where,
+      // Seulement les champs publics
+      select: CHAMPS_PUBLICS,
+      // Les plus récents d'abord
+      orderBy: { dateDebut: 'desc' },
+      skip: (page - 1) * limite,
+      take: limite,
+    }),
+  ]);
+  // Renvoie les données et la pagination
+  return { data, meta: { total, page, limite, pages: Math.ceil(total / limite) } };
+}
+
 // Détail public d'un événement approuvé
 async function obtenirPublic(id) {
   const evenement = await prisma.evenement.findFirst({
@@ -138,4 +166,4 @@ function supprimer(id) {
 }
 
 // Exporte les fonctions
-module.exports = { listerPublics, obtenirPublic, soumettre, mesSoumissions, listerAdmin, changerStatut, changerSponsoring, supprimer };
+module.exports = { listerPublics, listerPasses, obtenirPublic, soumettre, mesSoumissions, listerAdmin, changerStatut, changerSponsoring, supprimer };

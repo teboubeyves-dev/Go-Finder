@@ -9,6 +9,12 @@ const listerPublics = asyncHandler(async (req, res) => {
   res.json(await service.listerPublics(req.query));
 });
 
+// GET /evenements/passes
+const listerPasses = asyncHandler(async (req, res) => {
+  // Liste publique paginée des événements terminés
+  res.json(await service.listerPasses(req.query));
+});
+
 // GET /evenements/:id
 const obtenirPublic = asyncHandler(async (req, res) => {
   // Détail d'un événement approuvé
@@ -56,4 +62,4 @@ const supprimer = asyncHandler(async (req, res) => {
 });
 
 // Exporte les contrôleurs
-module.exports = { listerPublics, obtenirPublic, soumettre, mesSoumissions, listerAdmin, changerStatut, changerSponsoring, supprimer };
+module.exports = { listerPublics, listerPasses, obtenirPublic, soumettre, mesSoumissions, listerAdmin, changerStatut, changerSponsoring, supprimer };

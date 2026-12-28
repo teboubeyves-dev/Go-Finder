@@ -15,6 +15,8 @@ const router = express.Router();
 
 // Liste publique paginée
 router.get('/', validate(common.pagination, 'query'), ctrl.listerPublics);
+// Liste publique des événements passés : doit précéder "/:id", sinon "passes" serait pris pour un identifiant
+router.get('/passes', validate(common.pagination, 'query'), ctrl.listerPasses);
 // IMPORTANT : cette route doit précéder "/:id", sinon "mes-soumissions" serait pris pour un identifiant
 router.get('/mes-soumissions', auth, ctrl.mesSoumissions);
 // Détail public d'un événement approuvé

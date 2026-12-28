@@ -10,6 +10,7 @@ import { listerEvenements } from '../services/evenements.service';
 import EvenementCard from '../components/EvenementCard';
 import DetailModal from '../components/DetailModal';
 import Pagination from '../components/Pagination';
+import EvenementsPasses from '../components/EvenementsPasses';
 import { Chargement, MessageErreur, Vide } from '../components/Etat';
 
 // Page de la liste des événements à venir
@@ -48,6 +49,8 @@ export default function Evenements() {
       </div>
       {/* Navigation entre les pages */}
       <Pagination meta={resultat.data?.meta} onChange={changerPage} />
+      {/* Événements passés, repliés par défaut */}
+      <EvenementsPasses onOpen={setSelection} />
       {/* Fenêtre de détail */}
       {selection && <DetailModal type="evenement" id={selection} onClose={() => setSelection(null)} />}
     </div>

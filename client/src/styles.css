@@ -1405,3 +1405,21 @@ img {
     white-space: nowrap;
   }
 }
+
+/* ----- Événements passés ----- */
+/* Une carte d'événement terminé a une image atténuée */
+.carte--termine .carte__image {
+  filter: grayscale(0.7);
+}
+
+/* Section repliable des événements passés */
+.section-passes {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ligne);
+}
+
+/* Espace entre le bouton et la liste */
+.section-passes .grille-cartes {
+  margin-top: 1.25rem;
+}

@@ -159,4 +159,11 @@ describe('API Go Finder (sans base de données)', () => {
       .set('Authorization', 'Bearer ' + jeton('ADMIN'));
     expect(res.status).toBe(400);
   });
+
+  // Test : la route des événements passés existe (elle n'est pas prise pour un identifiant) et valide ses paramètres
+  test('GET /evenements/passes avec une limite trop grande : 400 sur le champ limite', async () => {
+    const res = await request(app).get('/api/v1/evenements/passes?limite=999');
+    expect(res.status).toBe(400);
+    expect(res.body.details[0].champ).toBe('limite');
+  });
 });
