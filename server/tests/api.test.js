@@ -186,4 +186,33 @@ describe('API Go Finder (sans base de données)', () => {
       .send({ nom: 'Bar du Port', categorieId: 1, photos: neuf });
     expect(res.status).toBe(400);
   });
+
+  // Test sécurité : une adresse javascript: est refusée (elle exécuterait du code au clic sur un lien)
+  test('POST /lieux avec un siteWeb javascript: : 400 sur le champ siteWeb', async () => {
+    const res = await request(app)
+      .post('/api/v1/lieux')
+      .set('Authorization', 'Bearer ' + jeton('ADMIN'))
+      .send({ nom: 'Bar du Port', categorieId: 1, siteWeb: 'javascript:alert(1)' });
+    expect(res.status).toBe(400);
+    expect(res.body.details.some((d) => d.champ === 'siteWeb')).toBe(true);
+  });
+
+  // Test sécurité : même contrôle sur le lien de billetterie d'un événement
+  test('POST /evenements avec un lienBilletterie javascript: : 400', async () => {
+    const res = await request(app)
+      .post('/api/v1/evenements')
+      .set('Authorization', 'Bearer ' + jeton('USER'))
+      .send({ titre: 'Concert test', description: 'Un concert de test', dateDebut: '2027-06-01T20:00:00.000Z', lienBilletterie: 'javascript:alert(1)' });
+    expect(res.status).toBe(400);
+    expect(res.body.details.some((d) => d.champ === 'lienBilletterie')).toBe(true);
+  });
+
+  // Test sécurité : une adresse data: est aussi refusée pour une photo
+  test('POST /evenements avec une photo data: : 400', async () => {
+    const res = await request(app)
+      .post('/api/v1/evenements')
+      .set('Authorization', 'Bearer ' + jeton('USER'))
+      .send({ titre: 'Concert test', description: 'Un concert de test', dateDebut: '2027-06-01T20:00:00.000Z', photo: 'data:text/html,<script>alert(1)</script>' });
+    expect(res.status).toBe(400);
+  });
 });

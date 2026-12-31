@@ -1,7 +1,7 @@
 // Importe Zod
 const { z } = require('zod');
 // Importe le schéma de pagination commun
-const { pagination } = require('./common.schema');
+const { pagination, urlHttp } = require('./common.schema');
 
 // Champs d'un lieu (utilisés pour la création)
 const base = z.object({
@@ -16,11 +16,11 @@ const base = z.object({
   // Téléphone facultatif
   telephone: z.string().trim().max(30).optional(),
   // Site web facultatif (doit être une URL)
-  siteWeb: z.string().trim().url('URL invalide').max(200).optional(),
+  siteWeb: urlHttp(200).optional(),
   // Photo facultative (URL)
-  photo: z.string().trim().url('URL invalide').max(255).optional(),
+  photo: urlHttp(255).optional(),
   // Photos supplémentaires facultatives : 8 au maximum, chacune étant une URL
-  photos: z.array(z.string().trim().url('URL invalide').max(255)).max(8, '8 photos supplémentaires au maximum').optional(),
+  photos: z.array(urlHttp(255)).max(8, '8 photos supplémentaires au maximum').optional(),
   // Identifiant de la catégorie
   categorieId: z.coerce.number().int().positive(),
   // Formule commerciale facultative
