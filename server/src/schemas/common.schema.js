@@ -15,5 +15,14 @@ const pagination = z.object({
   limite: z.coerce.number().int().min(1).max(50).default(12),
 });
 
+// Adresse web limitée à http:// ou https:// : refuse javascript:, data: et les autres types d'adresses dangereux
+const urlHttp = (max) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .url('URL invalide')
+    .refine((valeur) => /^https?:\/\//i.test(valeur), { message: "L'adresse doit commencer par http:// ou https://" });
+
 // Exporte les schémas
-module.exports = { id, pagination };
+module.exports = { id, pagination, urlHttp };

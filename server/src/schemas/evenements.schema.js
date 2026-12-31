@@ -1,7 +1,7 @@
 // Importe Zod
 const { z } = require('zod');
 // Importe la pagination commune
-const { pagination } = require('./common.schema');
+const { pagination, urlHttp } = require('./common.schema');
 
 // Soumission d'un événement par un utilisateur
 const creer = z
@@ -21,13 +21,13 @@ const creer = z
     // Quartier facultatif
     quartier: z.string().trim().max(100).optional(),
     // Photo facultative (URL)
-    photo: z.string().trim().url('URL invalide').max(255).optional(),
+    photo: urlHttp(255).optional(),
     // Photos supplémentaires facultatives : 8 au maximum, chacune étant une URL
-    photos: z.array(z.string().trim().url('URL invalide').max(255)).max(8, '8 photos supplémentaires au maximum').optional(),
+    photos: z.array(urlHttp(255)).max(8, '8 photos supplémentaires au maximum').optional(),
     // Prix facultatif (texte libre)
     prix: z.string().trim().max(50).optional(),
     // Lien de billetterie facultatif
-    lienBilletterie: z.string().trim().url('URL invalide').max(200).optional(),
+    lienBilletterie: urlHttp(200).optional(),
   })
   // Règle : si une date de fin existe, elle ne peut pas précéder le début
   .refine((d) => !d.dateFin || d.dateFin >= d.dateDebut, {
