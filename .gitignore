@@ -4,3 +4,5 @@
 node_modules
 # Fichiers de build du front
 dist
+#Fichiers .sql jamais commites
+*.sql
